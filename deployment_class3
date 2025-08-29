@@ -1,0 +1,136 @@
+
+Let's say this is our house
+
+Can x go and start living in y house ? or start living in hotel without booking ?
+
+Can we go to USA/Canada and start living without visa or greencard ?
+
+NO
+
+Why do we live in our house, because we feel safe, we feel happy living with our parents.
+
+Very similar to our house, we have VPC in AWS.
+
+You can think of it has a boundary which separates your resources from y's resources. Inside this boundary, all your resources will live be it RDS instance, EC2 instances, sns or anything else
+
+If you guys remember, while creating EBS or RDS, we got that option of selecting VPC
+
+AWS has thousands of customers, how will they separate out my resources from yash's or palanivel's resources ?
+
+So there would be some invisible boundary around all of our resources and this is VPC.
+
+In last class, we discussed about security guard 
+
+Do you guys remember ?
+
+Who acts like security guard in AWS ? - Security Group
+
+So can we say that this security guard is sitting outside your vpc or house and will have some rules whom he will allow, whom he will disallow.
+
+Our security guard will have a kind of diary in which he will refer, whenever he will get request, that whether a request from particular entity is allowed or not - which is known as inbound rules
+
+He will also have a diary which will have a note, to whom he can send requests known as outbound rules. 
+
+ 
+----------------------------
+
+Commit - https://github.com/ak-s-0723/ProductCatalogService_May2024/commit/eddd24d8c390be34ff258f1a5ec86f5332719e80
+
+Show them where to add database name while creating RDS Instance
+
+Make sure to have same SG Name which is there for EC2 Instances created By EBS
+
+Go to RDS Instance 
+
+Go to security Group in Connectivity and Security Section
+
+Add these rules in both inbound and Outbound rules by "Edit Rules"
+   -> Allow All Traffic from Any IPv4 
+   -> Allow All Traffic from Any IPv6
+
+Go to your application in IntelliJ
+   -> Change Url, Username, password for DB Instance
+
+   -> Go to RDS Instance, there you will see endpoint in Connectivity and Security Section 
+
+#spring.datasource.url=jdbc:mysql://localhost:3306/productservice_april20242
+#spring.datasource.username=root
+#spring.datasource.password=12345
+spring.datasource.url=jdbc:mysql://productservice.c7y8mcyeoe6e.eu-north-1.rds.amazonaws.com:3306/productserviceapril20242
+spring.datasource.username=abhijitghonge
+spring.datasource.password=abhijitghonge 
+
+Setup connection to database by adding url
+
+Make request on postman and show up tables and their content
+
+-----------BREAK-----------------
+
+How can i check my service is running /hosts are down ?
+
+Basically, If I send some request and get some response, can i say my service is running healthy
+
+Something like HeartBeat.
+
+This whole notion of checking health is very common
+like this should be there in each microservice. Correct ?
+
+So, we have a dependency provided by springboot 
+We just have to add that dependency and anyone can check health of our service.
+
+
+https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-actuator
+
+<!-- https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-actuator -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-actuator</artifactId>
+    <version>3.2.5</version>
+</dependency>
+
+Add this in ProductService
+
+Add this in pom.xml and maven reload
+
+Start application and go to endpoint 
+
+localhost:8080/actuator/health
+
+Not even written a single line of code and it is giving me status
+
+
+----------------------------
+
+Person should be able to do health check even without authneticating. This API should be publicly
+available rather than protected.
+
+Add dependency in User Service
+
+Try Running UserService and showing them homepage
+
+In userservice, we can add in SecurityConfig.java
+
+    .requestMatchers("/actuator/**").permitAll()
+    .anyRequest.authenticated()
+    
+
+Try Running UserService again and show now   
+
+---------------------------- 
+
+Let's create jar of product service
+
+
+
+chit-pit
+
+#spring.datasource.url=jdbc:mysql://localhost:3306/productservice_april20242
+#spring.datasource.username=root
+#spring.datasource.password=12345
+#spring.datasource.url=jdbc:mysql://productservice.c7y8mcyeoe6e.eu-north-1.rds.amazonaws.com:3306/productserviceapril20242
+spring.datasource.url=jdbc:mysql://productservice5.c7y8mcyeoe6e.eu-north-1.rds.amazonaws.com:3306/productservice
+spring.datasource.username=abhijitghonge
+spring.datasource.password=abhijitghonge
+
+
+

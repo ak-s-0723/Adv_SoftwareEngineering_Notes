@@ -1,0 +1,224 @@
+COMMIT - https://github.com/ak-s-0723/UserService/commit/6930ef75f967dc5731e2b0475ce440627c92f4e4
+
+- Create a new application UserAuthenticationService
+      - Add Spring Web and Lombok as dependencies
+
+- Try Running Application    ------------------------- POINT-1
+
+
+- Configure Hibernate 
+     - Open Mysql on terminal and create new database
+
+     - Add Dependencies 
+
+
+        <!-- https://mvnrepository.com/artifact/com.mysql/mysql-connector-j -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.3.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>6.4.1.Final</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+
+     - Add Application.Properties
+
+     spring.jpa.hibernate.ddl-auto=update
+     spring.datasource.url=jdbc:mysql://localhost:3306/dbname
+     spring.datasource.username=root
+     spring.datasource.password=12345
+     spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+     spring.jpa.show-sql: true 
+
+     - Add datasource on IntelliJ RHS as well 
+
+  
+- What is first thing we will add once we are starting with Coding
+   
+   - Models 
+   Let's add them
+
+   - What should be first model, i should add ?
+
+     @MappedSuperclass
+   - BaseModel
+
+   GenerationType.Identity helps in auto-increment
+   https://stackoverflow.com/questions/20603638/what-is-the-use-of-annotations-id-and-generatedvaluestrategy-generationtype
+
+     @Entity
+   - User
+
+   Which fields will be there ?
+   Think in direction of Authentication and Authorization
+
+       Email : String
+
+       Password : String
+
+       What else is required for Authorization ? whether I am authorized to do some action or not ?
+
+       What should be relation between user and roles
+
+       Adding Hashset will make sure, we don't receive empty set
+       @ManyToMany
+       Roles : Set<Role>
+
+     @Entity
+   - Role : Class with field (value : string)
+
+   Why I have not used Enum, because scope is very open. If you think from Scaler Ecosystem, User can be learner, hod, instructor, lead, mentor, registered_learner etc ...
+
+   It makes sense to use Enum only when we have scope, let's say Registered Mentee and Mentee
+
+
+- What should be our next step ?
+
+   Go requirement by requirement, Let's create Controller with requestmapping("/auth")
+
+   So we will have
+
+   //Signup
+   //Login
+   //Logout
+   //ForgetPassword
+
+   How will I get request ? - In Dtos 
+
+   Let's create Dtos
+
+   SignupRequestDto
+
+   LoginRequestDto
+
+   LogoutRequestDto
+
+   ForgetPasswordDto
+
+   What should we request back once signup is done ?
+
+   UserDto
+
+   Should this return UserDto or something else as well ? - Headers, statusCode
+
+   ResponseEntity<UserDto>
+
+   Just create dummy methods in Controller which return null and run application to show if tables got created or not.  
+                               -------------------------POINT-2
+
+
+- What should be next Step, where will Controller get data from ?
+SERVICES , Let's create services
+
+     Create AuthService, IAuthService
+
+     Create SignUp and Login method with Input and Return Types
+
+     Now start with Business Logic for Signup Method
+
+     What should we check first ? - If User already exists ?
+     Where will we get that info from DB ?
+     How should I talk to DB ? -> User Repository
+
+     After writing business logic and running API on postman
+
+
+- ENCRYPTING PASSWORDS USING BCRYPTPASSWORDENCODER
+     Should we just store password as it is in our database ?
+
+     We will use something like BCryptPasswordEncoder, now it's defintion is in Spring Security Package. Does our code has this dependency ? 
+
+      - Add Spring Security in pom.xml
+
+            <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+            </dependency>
+
+            Reload Maven
+
+      - Do you guys think, our APIs should be openly exposed ?
+        Like anyone can be able to call them
+
+        For eg - let's say, somehow you got url of some internal tool, Do you think, you will be able to access that ? -No, right , you should be asked for login and password.
+
+        -------
+
+
+        Let me show something , Run application localhost:8080
+
+        So it is asking for username and password. Have I added any HTML Code, Where is this coming from ? - Spring Security
+
+
+        Even let me show on Postman as well, if we try running same api after adding this dependency, what will happen ?
+
+        Do you guys see 401 Unauthorized, so this means all my endpoints get protected by this
+
+        [Since, we have added Spring Security, by default it will create a security wall between our controller and client.]
+
+         Right now, we are creating our own login and signup api, so we don't need this protection. Later on, we may move to this. So now what should I do ?
+
+         There will be few APIs or dependencies in Spring security which is making sure, before I can access any API, I should be redirected to /login which we just saw on BROWSER
+
+         What if override that API in our code and permit all requests ?
+
+         Where should this permit and all be done ? - In configuration file, right ?
+
+         -  Create a config file - SpringSecurityConfig and add 
+
+         This is dependency which we will be overriding
+
+         @Bean
+         public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+         httpSecurity.cors().disable();
+         httpSecurity.csrf().disable();
+         httpSecurity.authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll());
+         return httpSecurity.build();
+    }
+
+    Why I have added @Bean, because I want spring to pick this one snd not default
+
+    Now, let's run application again and show on browser and postman
+
+    Now, let's use BCryptEncoder in Service layer. See when we tried @Autowired, it errored out - No bean found.
+
+    Let's create Bean in Spring Security Config
+
+
+    Now let's use this BCryptPasswordEncoder in our signup function.
+
+    Let's run and see what is getting stored in DB.
+
+
+- LOGIN
+
+     In case we are not able to match password in service, so we will return null user and  We can throw exception or say BAD REQUEST but from where this exception should be thrown - controller, right ?
+
+     Whenever you enter any restaurant and let's say you order Ostrich and it is out of stock, who tells you more gracefully to order something else, which is bestseller.
+
+     Add implementation in Controller
+
+     Now go to Service, do implementation in service
+
+     Explain matches function , that it will try to encrypt this password and compare it with user.password. If equal, then we are good.
+
+
+------------------------------------------------     
+
+
+
+
+
+
+
+

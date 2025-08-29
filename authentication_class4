@@ -1,0 +1,210 @@
+commit1 - https://github.com/ak-s-0723/UserService/commit/0e9298c00175f926ab2ff3cb779f58757d7d7455
+
+
+Service Layer -> 
+
+Which all parameters should be passed for validating token ?
+
+ -> userId
+
+ -> Token
+
+ What should be my steps -> I can check if there is any session correponding to this token and this userId 
+
+ Why can't we only check for userId, because it could be possible that, for same user, we have multiple entries of session in table. Is that possible or not as per our current implementation ?
+
+ Although, we can only check for token as well
+
+ Let's create function in session repository
+
+ So sessionRepo.findbyTokenAndUser_Id(token,id) 
+
+ If a session entry is found, that means token is not tampered. Should we do any further checks or return from here ?
+
+ We should check whether token is expired or not ?
+
+ For that, we need get expiry time from token. For that, let's do reverse engineering.
+
+
+ Just tell me what was last thing i am doing for token in above api ?
+     -> SIGNING WITH SECRET
+
+
+ Here, we are creating secret, If I will paste these 2 lines here 
+ 
+ MacAlgorithm algo = Jwts.SIG.HS256;
+ SecretKey secret = algo.key().build();
+
+ will this secret, and secret above will those be same ? ---> NO
+
+ In real life, Auth Server and Resources Server are reading secret from where ?
+    -> From keyVault / SecretsManager 
+
+ Now, shouldn't I save this secret somewhere because while generating token, we signed with this secret, similarly even for validation, we should use same secret 
+ 
+ So what I can do ? What I create 1 object of this secret which can be accessed throughout project, wouldn't it be better ?
+
+ At top , we are doing Jwts.builder(), Here we will use Jwts.parser() which will parse token and extract out relevant information from this token
+
+ While building, we signed with Secret
+
+ While Pasrsing, we will verify with Secret
+
+  JwtParser jwtParser = Jwts.parser().verifyWith(
+  secret).build()
+
+ Where is expiry time located ? ---> In claims , right ?
+
+ Claims claims = jwtParser.parseSignedClaims(token).getPayload();
+ long tokenExpiryTime = (Long)claims.get("exp");
+ long nowInMillis = System.currentTimeMillis();
+
+ if(nowInMillis > tokenExpiryTime) {
+    return false;
+ }
+
+ //Let's check on other claims as well (although not needed)
+
+ Let's get user from database.
+
+ let's verify roles and email. Yesterday someone ask that we are not doing anything for authorization, now here we can have few checks for roles and what not ......
+
+
+ ------------------------
+
+ Let's create validateTokenRequest and method in Controller and test it.
+
+ DO A VERY FRESH SIGNUP-LOGIN-VALIDATE with some user and it will be used in next oauth implementation
+
+ ------------------------
+
+ commit - 2 https://github.com/ak-s-0723/UserService/commit/e5e17c98053ed1e4922f569ea7a4a9e3b5152ed9
+
+ Uptil now, we have written our logic from scratch for signup, login, token generation and validation.
+
+ Let's say your PM comes to you guys and say x or y, we need to build Authorization Server. 
+
+ What will be your steps ? What will you do in that case ?
+
+  -> Understand Requirements
+
+  -> Create Design document in which you will add up different approaches like whether you want to go via JWT Token generation or some other library where you can get more things built-in.
+
+  I have coded this much, so it seemed very easy. Even to write this much code, you have to do research and read lot of things which can take around 2 weeks
+
+  Lets say you requirements is 100% and if some library is fulfilling 60-70% of your requirements. You would like to use it right ?
+  
+  Let's go with Spring OAUTH2 library. 
+
+  After this, it will be very candid conversation among us, because I have also used this 1 time only. Makes sense to everyone.
+
+  For next 30-40 minutes, it will not be teaching, but just a conversation among us, on how we can build an auth server using some built-in library, like how we do in these MNCs.
+
+
+  So some senior or principal engineer recommended us to go with spring oauth library. What should be our first step. Neither I, nor you guys.
+
+  -> Google or chat gpt or read documentation
+
+  -> Let's say you have taken one day to read and understand various jargons. What should be our next ? 
+
+  -> Do a small POC, copy paste code and see what works, what doesn't work
+
+  -> Go to getting started. See it is written, if you are using it for first time, follow these steps.
+
+  Copy Dependency into Pom.xml -> maven reload
+
+  Add first 2 prop into application.properties
+
+  Do we have application.yaml -> No
+
+  If you see something like application.yaml or configuration, Add into application.properties
+
+  Let's add 2 for now, if needed we can add more.
+
+  Let's move forward. Let's copy this big chunk into a configuration file
+
+  Have you guys seen this word earlier - SecurityFilterChain ?
+
+  It is written, these are minimum defined beans which we should add.
+  So I will copy paste this from this button at bottom and paste into new file SecurityConfig.java
+
+  There are few errors, let's remove them.
+
+  This is how we do in Industry as well and you guys should also do. This whole effort will take few days, but we have to wind up in few mins, So will focus on many things
+
+  Let me try to run application and lets see what happens
+
+   --> Have you guys seen this login page earlier as well ?
+
+   Let's see if we can find some username and password there
+
+   Put user and password - so it shows bad credentials
+
+   What should be my next step ?
+
+   Let's deep into that method, from where we picked username and password 
+
+   user.withDefaultPasswordEncoder() -> Are we using any password encoder in our system ? --> BCryptPasswordEncoder
+
+   We need to do something, can't sit idle
+   Let's comment this and try putting BCryptPasswordEncoder and see what happens
+
+    -> do bcryptPasswordEncoder.encode("password")
+
+    -> and instead of withDefaultPasswordEncoder, let's use builder()
+
+    -> Let's run again and see if this works or not ?
+
+    -> This worked
+
+    Now let me explain, what we are doing in this function 
+
+    -> We are saying that we have a user with username ("user") and password ("password") and if anyone tries to login with these credentials , allow him.
+
+    basically hardcoding credentials in code like
+
+    //Login condition
+    if(username.equals("user") && password.equals("password")) {
+      allow login...
+    }
+
+    Now, why it worked with BCryptPasswordEncoder.encode, the reason is BcryptPasswordEncoder Bean is present in our system, it is automatically getting injected wherever needed
+
+    whatever password we are providing on that login screen -> it is getting encoded 
+
+    and here we are saying, try match with "password", will it be able to match ? --> No
+
+    But as soon as we added BCryptPasswordEncoder.encode("password")
+
+    now, both strings will match
+
+
+    If I will totally comment BCryptPasswordEncoder Code, it will plain work with "password"
+
+    I will keep withDefaultPasswordEncoder instead of Builder() to demonstrate this.
+
+    ------------------------------------------------------
+
+    In our case, are we storing username and password somewhere ?
+
+    Don't you guys see very similar details present here ?
+
+    Now instead of relying on this hardcoded strings, let's say, if we want to do login with any user who is present into our database, Can we do that ?
+
+    Create CustomUserDetailsService
+
+    and we can skip creating CustomUserDetails class like https://github.com/ak-s-0723/UserAuthenticationService_April/commit/b07a391d74cd11637a464939f05d8df59992862f
+     
+     and 
+
+     https://github.com/ak-s-0723/UserAuthenticationService_April/commit/8af9e0c7d4413ac47078be1ae259f99460d668ad
+
+(DO TRY ON ANOTHER BROWSER WITH EMAIL AND PASSWORD STORED IN DB)
+Try opening --> http://localhost:9000/login directly on browser
+
+
+
+
+ 
+
+

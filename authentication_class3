@@ -1,0 +1,113 @@
+
+CLASS Theory Flow and Contents
+
+What are cookies ?, Not Biscuits
+
+Whenever you try to open google meet or any other Video Conferencing Site, even scaler ->
+   Have you guys seen it, asking for permissions to Camera , asking for permissions to Location , Microphone etc ...
+
+   What do you guys think, where are these permissions stored ?
+   In Cookies.
+
+   How many of you have gone to some kind of themepark or fair (mela).
+   
+   What is first thing, you need to do before entering theme park ?
+          -> Get tickets
+
+   These tickets have validity right ?, It's not like that you can use same tickets even after one week or one month.
+   
+   These tickets are one-time use, tomorrow, if you visit again, you have to buy tickets again, right ?
+
+   Also, have you seen, let's say there are few swings whose ticket is expensive and if you have not taken their ticket, you can't take those. Basically you can only take swings whose permissions or tickets you have bought at first place.
+
+   In few places like museums/exhibitions, tickets are per person, it's not like you can bring your whole colony.
+
+   So these COOKIES are very similar to these tickets (as a datastructure) if you give it a thought.
+
+---------------------------------
+
+   Let's say Yash has missed monday's class and he started going through recording, He covered 55 min of content and then he went for lunch, Once he comes back, he again clicks on link, what do you guys think, this time will recording start from 0.00 or 55th min ?
+      -> 55 min
+
+
+   Do you know, google tracks you. Let's say you have visited some xyz place, How many time you have seen, that you get mail to put your reviews and ratings for that place and you will be awarded with some virtual points. 
+                           We should always disable 3rd Party Cookies, otherwise they are tracking us everytime    
+
+
+-------------------------------------------------------
+
+    CORS
+
+    What is full form of CORS ? -> Cross Origin Resource Sharing
+
+    How many of you guys had Club Houses in your school ?
+        -> Anyone who has not seen Harry Potter ?
+        -> Remember slytherine, gryffindor, hufflepuff and Ravenclaw
+
+        -> School is divided into 4-5 parts and each part is responsible for some noble cause. 
+        There are competitions among these as well.
+
+
+        Let's say I am part of Slytherine and want to move to Ravenclaw or Gryffindor because all my friends are in that Club House. What should be steps ?
+
+        What should I do ?
+             -> Take permission of House Captain and House Teacher, right ?
+
+        In our context, this is nothing but Cross Origin, where we are going to access something outside of our clubhouse.
+        
+        Let's take one more eg
+
+
+        Let's say you go to scaler.com and try to attempt some Binary Tree Assignment or some contest. It has some photo/video which it is referring from some other site like GeeksForGeeks 
+        This is happening on Client Side, not server.
+
+        This is an eg of Cross Origin Resource Sharing, because you are getting that resource from some other domain or website on client side.
+
+        - Can CORS be threat ?
+
+          Yes, because , you don't know, when you are in that session, what information scaler is sharing about you with that 3rd Website, It can be login credentials as well.
+
+          See, this can be threat. It's not this is always dangerous. Scaler is storing Notes in s3. This is also kind of CORS, but it is absolutely safe, first AWS is very trusted entity, second scaler will be paying lot of money to AWS  
+
+        - Can you guys stop it as a customer ?
+
+          Yes, We can disable CORS. 
+
+          How many times, you see images errored out on UI, or basically placeholders are there ? 
+          This might happen if those images are coming from some other site and you have disabled CORS
+
+          If you guys remember, last time while coding we also disabled CORS in securityFilterChain constructor.
+
+       FORMAL DEFINITION OF CORS
+       
+       How many times, you have seen that, you click on some link on linkedin/youtube and you get this notification,that you are leaving linkedin/youtube ...
+
+       This is actually good practice. It could be possible that you are taken to fakebook.com when you click some link on facebook.com or some other source and UI looks very same and you enter your credentials, then can it be problem or not ?
+
+       How many times, you actually verify URL - rarely right ?
+
+-------------------------------------------------------
+
+Significance of Roles -> 
+
+   Let's say tomorrow, Amazon is going to launch Iphone16 at 12 pm
+
+   Do you think, anyone will be able to see it today ?
+
+     -> Can it be in half baked condition ? , It could be possible some data is there, some data is not there.
+
+     Now, let's come to prime member part, let's say Amazon want to make Iphone 16 accessible to PRIME Members 15 mins before actual launch. What do you guys think, what all code changes will be needed in this case ?
+
+     Product  -> isNewLaunch
+     User     -> Role - PRIME
+
+     Is it more than Key Value Pair ?
+
+------------------------------------------------------- 
+
+
+ CODING FLOW --->     
+
+
+         
+

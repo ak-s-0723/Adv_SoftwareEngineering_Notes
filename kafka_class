@@ -1,0 +1,491 @@
+
+
+How many of you guys are youtuber or want to be youtuber ?
+
+As soon as you post something on youtube, Do you guys think, it becomes live ?
+
+Why it doesn't get live ?
+  -> what all things need to be done as soon as video is uploaded ?
+
+  Have you guys heard about copyright check ?
+    -> A check to make sure, you are not using song which you are not supposed to.
+
+    -> There will be a check on community guidelines - whatever you are posting, whether that adheres to your community or not.
+
+    -> Adult Scenes/Age Limit content check
+
+    Will these type of checks be there on youtube or not ?
+
+    All of you guys know that HTTP is request/response model ?
+
+    you send request to google.com / facebook.com and you receive some response.
+
+    There are 2 scenarios possible here 
+
+    Scenario - 1
+
+    1. You have uploaded the video
+    2. Video gets processed
+            i) check for copyrights/ community
+            ii) On youtube, can you guys change resolution of your videos ? 480p, 240p, 360p
+            Do you guys think, author will be uploading videos in all those resolutions ?  -- No
+
+            Conversion to different different resolutions will be done by Youtube only.
+
+    3. After that you get result
+        video followed all guidelines -> It will be live
+
+        or
+
+        video didn't follow guidelines -> error/warning
+
+
+    Scenario - 2
+
+    1. You have uploaded video
+    2. You get response, video is uploaded and we are processing it and you will get update soon.
+    3. Later on Processing steps happened.
+
+    Which scenario will be more favourable for customers.
+      -> 2nd approach
+
+
+    Let's look at challenges for first approach
+
+    Do you guys think, server which is responsible for upload is same server responsible for processing video as well ?
+
+
+    DRAW BEAUTIFUL DIAGRAM
+
+    What is meaning of upload ?
+       -> That file will be stored/saved somewhere.
+
+       Let's say this is S3/Blob Storage and video will be uploaded to this.
+
+       After that, In Database, we will maintain
+        i  what is name of file
+        ii what is location of file (Path of S3 Bucket)
+
+       iii What is size of file
+       and other metadata...
+
+      Finally it will call video processing server and ask it to pick up file this location , with this name and so on
+
+      The video processing server will process it and send back response to video upload server and video upload server will send back to user.
+
+      Problems ----->
+      1)
+      Let's say, load of videos is too much, everyone is uploading video at same time
+
+      Do you guys think, only one video upload server will be fine ?
+       --> No
+
+      In that case, we have to upscale video upload server.
+      
+      Just answer this ques - whole of this flow is happening synchronously or asynchronously ?
+          -> Sync, Requestor has sent some request and he is waiting for response then and there only.
+
+     If we have scaled, video upload server, do I need to scale up video processing server as well ?
+         -> Yes, because whole process is happening synchronously. Otherwise one processing server will die because of that much load.
+
+    This will increase cost.  
+
+    2)
+
+    How much time would be needed to process a video.
+    Let's take average 10 min
+    So user has uploaded and he is waiting for response then and there and if any of server crashes, let's say video uploaded server crashed
+
+    How will user get response ?
+      -> In this case, will we be able to send valid response to user ?
+
+    Let's say you are transmitting water from one end of pipe to other end and there is scratch or breakage in between, now until and unless you will look here, how will you get, what is the issue.
+
+    So nearly impossible to send back response.
+
+
+    Also, as soon as we will get request, will RAM Usage increase or not ?
+
+    it can depend on size of video. There are 2 - 3 hour videos on youtube as well. so you can guess, how much RAM Utilization will increase.
+
+    --------------------------------
+
+    Now let's consider 2nd Appraoch
+
+    DRAW DIAGRAM , only step 1,2,3 and 4 (green color)
+
+    Here 4th step will be response that video upload was successful and we are processing it. We will be back with an update soon.
+
+    Everything looks good in this approach ?
+    But there is one big problem, you guys tell me what is the problem ?
+
+
+    Where is processing processor, my processing server is sleeping, How will it get to know, that a new video has been uploaded in S3 bucket ?
+
+    Any guesses ?
+
+    Here Message Queue comes into picture.
+
+    How many of you guys know about Message Queue/Kafka ?
+
+    Here we have got the solution will be Message Queue, but let's see what is message queue and how it will help ?
+
+    How many of you guys have visited Mountains ?
+
+    Let's say, this is mountain and river is flowing from mountains.
+
+    Let's say this is x at one end and this is y at other end.
+
+    If x wants to send a stone to y, how will they send ?
+       -> General answer will be, x will put stone in river and as river is going down, it will take stone down along with it.
+
+    Similarly, this is best eg of message queue.
+
+    Think of message queue as a pipe only and producer is putting message at one end and consumer is consuming at other end.
+
+    X will be producer here, because they are source of that magical stone and y will be getting that stone finally, so consumer.
+
+    x is someone from where information has been originated.
+
+    Producer -> One who broadcast information
+
+    Consumer -> Who will subscribe to particular type of information  or interested in particular type of information.
+
+    Who will be producer and consumer in case of video upload ?
+
+    Video upload server will be Producer and Video processing server will be Consumer.
+
+    So as soon as video is uploaded into S3 Bucket and DB entry created, Video Upload Server will send message into Message Queue.
+
+    What will be content of Message ?
+    There will be something like event-type , location, name and size.
+
+    My consumer which is processing server, will be very much interested in such type of events.
+
+    So, in 2nd Approach, this type of flow will be there.
+
+    GO TO DIAGRAM AND ADD PIPE AND OTHER THINGS IN ORANGE COLOR
+
+    SO, This approach has taken care of all cons of approach - 1
+
+    1 . In case I am scaling Video upload server, I need not to scale processing server.
+
+    2.  Blackout won't happen, because what was critical task, uploading to s3, which we have already taken care of.
+
+    After that, we have already sent response of video upload successful.
+
+    We don't need RAM Usage for fairly long time here. After we have sent response of 
+    "upload successful", we don't need to keep anything in memory.
+
+    -------------------------------------------
+
+    Now let's take an eg of flipkart
+
+    Draw diagram
+
+    What all things happen as soon as order is created ?
+
+    How these can be taken care ?
+
+    Order Service will send message into queue and ShoppingFeedbackService, InvoiceService, NotificationService will be interested in listening event of event-type : "order created"
+
+    ---------------------------------------------
+
+    What is Topic ?
+
+    Topic is nothing but my event-type
+
+    Basic Eg of understanding topic is TV
+
+    Writing 3 categories
+
+    Shinchan -> Who will be interested in shinchan ?
+             -> children
+
+    Cricket -> Who will be interested in Cricket ?
+            -> men
+
+    Saas Bahu drama -> Who will be interested in these ?
+         -> Old ladies.
+
+    All of these come on TV. 
+    Is it convention that children can't see cricket or saas  bahu drama or they have to provide some special password for watching that ?   ---> NO, Anyone can see.
+
+    But they don't see because they don't have interest in that
+
+    Similarly multiple consumers can consume to events of their interest.
+
+    -------------------------------------------
+
+    Let's look at last thing,
+    
+    You guys are saying we have to scale up our Processing server as well.
+
+    How many of you guys have heard this term - consumer group ?
+
+    DRAW DIAGRAM
+
+    Let's say load of videos is too high, everyone is uploading videos. So I have scaled up my Video Upload Server and in message queue, we have put in message of each of video uploaded on S3
+
+    Do you guys think, there is urgent need, I need to scale up my processing server urgently ?
+
+    If i will not scale, blackout will happen -> No, that is not the case.
+
+    We can scale, if it tooo slow, like taking day to revert back.
+
+    Message Queue guarantees that every message will be processed.
+
+    Message Queue guarantees that message will be processed one by one.
+
+
+    What if message queue becomes full ?
+       -> You are engineer, who is configuring queue
+       Can you setup configuration or size, way it never gets full.
+
+
+    What could be case, my message queue is full ?
+       -> My processing server is down, but even in that case, you will get that information through various alarms.
+ 
+    Do you guys think, message queue is first problem to attend here ?
+       -> No, processing server.
+
+    When message will be moved to DLQ ?
+    
+    Use a redrive policy to specify the maxReceiveCount. The maxReceiveCount is the number of times a consumer can receive a message from a source queue before it is moved to a dead-letter queue. For example, if the maxReceiveCount is set to a low value such as 1, one failure to receive a message would cause the message to move to the dead-letter queue. To ensure that your system is resilient against errors, set the maxReceiveCount high enough to allow for sufficient retries.
+
+    ----------------------------------------
+
+    Let's see, what we will implement today
+
+    GIVE THEM DESCRIPTION FROM NOTES
+
+    ----------------------------------------
+
+    Please install kafka from this link on macbook or linux
+
+    *** https://www.conduktor.io/kafka/how-to-install-apache-kafka-on-mac/
+
+    From Heading - Install Apache Kafka on Mac OS X
+        open Downloads
+        
+        click Scala 2.13  - kafka_2.13-3.7.0.tgz (asc, sha512) on next page
+
+        download zip and unzip it.
+
+
+    Open terminal and then run 2 commands on two different terminal tabs
+
+    First command is to start zookeeper available in link ***
+
+    ~/kafka_2.13-3.0.0/bin/zookeeper-server-start.sh ~/kafka_2.13-3.0.0/config/zookeeper.properties
+
+    second command will start
+
+    ~/kafka_2.13-3.0.0/bin/kafka-server-start.sh ~/kafka_2.13-3.0.0/config/server.properties
+
+    Run both commands on different tabs on terminal
+    <<Verify from your recording>>
+
+    ----------------------------------------
+
+    CODING --->
+    CONFIRM COMMITS ONCE
+
+    UserService Commit - https://github.com/khannaanurag1/userservice3/commit/2f961c98077820e20ed1ec00ade6923dd15f9560
+
+    EmailService commit - https://github.com/khannaanurag1/EmailService1/commit/bc739a5d6c75430026d627ef7bc7afc1d0412db1
+
+    Search "kafka support maven"
+
+    Open
+
+    https://mvnrepository.com/artifact/org.springframework.kafka/spring-kafka
+
+    Copy depdency and put in pom.xml of User Authentication Service
+
+    maven reload
+
+    What should be our second step ?
+        -> Should we create kafka client or not ?
+        -> create folder clients -> create file KafkaProducerClient
+
+        -> Add @Component on top of it.
+
+    What do we actually want to do in this Kafka producer Client ? 
+    What is job of producer ? - sendMessage or publishMessage
+
+    When I am sending message, which 2 things are most important ?
+       -> Topic and message
+       -> what message to send and where to send ?
+
+    Should we leverage kafka inbuilt function to send message ?
+       -> similar to RestTemplate, we have kafkaTemplate
+
+       -> why <string,string> ? - Because Topic and message both are string
+
+       -> Add dependency and constructor 
+
+       -> kafkaTemplate.send(topic,message) in sendMessage() finally.
+
+       -> One ques, when user is signing up, then message will be string or json ?
+
+       -> something like 
+       {
+          "name" : "....",
+          "email" : "...",
+        .....
+       }
+
+       We will send in serialized format because it's much easy and recommended way.
+
+
+       -> send message, use this basically
+             -> Add KafkaProducerclient as dependency in AuthService and call this function
+
+             -> what should we send in message ?
+             Can we send userDto as userDto has email already and we just need email to send welcome email, correct ?
+
+             -> send at topic "signup" and add objectmapper and send serialized message using writeValueAsString
+
+             -> we have written this code, but it is not good
+             what could be problems
+
+             Look at video - https://www.scaler.com/meetings/i/backend-project-spring-cloud-2/archive
+
+             from 1:32:00 and learn there is problem
+
+             and modify implementation after this.
+
+             -> create sendEmailMessageDto with fields "to", "from", "subject", "body"
+
+    -------------------------------------------
+    
+    Now lets quickly code emailservice
+
+    create a new service and add 
+
+    lombok
+    spring dev tools
+    spring configuration server
+    spring web
+    Messaging -> Spring for Apache Kafka
+
+    as dependencies
+
+
+    Do you guys know, which protocol is used when we send any email ? -> SMTP
+
+    On this whole planet, any app which is sending email, will be using this protocol SMTP.
+
+    We will follow this documentation to send email.
+    
+    https://www.digitalocean.com/community/tutorials/javamail-example-send-mail-in-java-smtp
+
+    What should be our first step here ?
+    We have already added dependency
+
+    Let's create a folder with name consumers
+    and have a file SendEmailConsumer.java
+
+    Add @Service annotation
+
+    and add a function public void handleSendEmail(String message) {
+
+    }
+
+    I want this function to be consumer
+
+    How will I make sure, that this get triggered as soon as I send message into Kafka
+
+    How can i make sure, this listens to all events in kafka ?
+
+    Add annotation @KafkaListener and it will start listening to our kafka
+
+    Should I also specify which type of events, it should listen to ?
+
+    which events it should listen to ?
+
+    @KafkaListener(topic="sendEmail")
+
+    One ques - Let's say, I have multiple instances of this Email Service or kafka listener. Do I want all of them to listen and react to message and sendEmail ?
+       -> So there is something like groupId and putting a value "emailService", so this will make sure only instance out of all having this annotation should be able to enter inside this function. one consumer group should be able to execute this function.
+
+
+    Should we deserialize message ?
+       -> Add object mapper and @Autowired
+
+       -> Now I want to deserialize into sendEmailDto, 
+
+       Do we have that class here ? Otherwise, how we will be able to deserialize ?
+
+       objectMapper.readValue(message,sendEmailDto.class);
+
+       Should we send email after deserializing.
+
+       Let's look at documentation - https://www.digitalocean.com/community/tutorials/javamail-example-send-mail-in-java-smtp
+
+       Add dependency
+
+       <dependency>
+        <groupId>com.sun.mail</groupId>
+        <artifactId>javax.mail</artifactId>
+        <version>1.5.5</version>
+       </dependency>
+
+       maven reload
+
+
+       Copy Paste Util class from Documentation in utils package
+
+       change email Id at 2 places in this EmailUtil file to anuragbatch@gmail.com
+
+       Before coming to class, I created this email Id
+
+       Now let's go back to service class
+
+       Whenever you try to open gmail, what is first thing you guys do ? - Login
+
+       When we are sending email using our code, do we need to provide that authentication detail or not ?
+
+       So we will send email with TLS Authentication
+
+       copy code starting from Properties and add imports
+
+       After that, we will just fill in the blanks
+       
+       https://myaccount.google.com/apppasswords -> will help in creating app passwords
+
+       toEmail - we will get from sendEmailDto
+
+       replace subject and body as well.
+
+       Start this EmailService
+
+       start postman
+
+       start UserAuthenticationService
+
+       Run command on terminal
+
+       My path, where I will run commands
+
+       cd Downloads/kafka_2.13-3.7.0
+
+       Run first command
+
+       bin/zookeeper-server-start.sh config zookeeper.properties
+
+       open new tab, In same directory, run second command
+
+       bin/kafka-server-start.sh config/server.properties
+
+       On postman, do signup with new email id and password, BUT BEFORE THAT DISABLE SECURITY
+
+
+       ------------------------------------
+
+       Steps to create app password for my email service in gmail - https://stackoverflow.com/questions/72930539/javax-mail-authenticationfailedexception-535-5-7-8-username-and-password-not-ac
+
+       See how to generate app password in gmail - 
+
+       In doubt session of https://www.scaler.com/meetings/i/backend-project-spring-cloud-2/archive

@@ -1,0 +1,242 @@
+
+
+WHAT IS AUTHENTICATION ?
+
+Can we say Authentication means Proof of our Identity.
+
+What is proof of our Identity ? -> Aadhar or PAN
+         -> Whenever we have to give any proof, which one do we give - Aadhar or PAN, Even while boarding flight as well, we are asked to show aadhar
+
+There is one term which is ver much linked with Aadhar -> KYC
+
+
+Does everyone in world has access to all these offerings of scaler ?
+
+
+AFTER TELLING AUTHENTICATION MAIN DEFINITION 
+
+so now, all these are resources and relevant people should have access. Do you think, I will have access to Naman's Ratings or someone else's ratings.
+
+Let's say tomorrow you enter any company and you start using AWS or Azure , your team has access to few Databases, Queues, Caches, 
+
+Do you think, anyone can go and simply delete anything ?
+No ,right - there are roles defined like admin, contributor and so on
+
+There are 2 parts of this definition
+ -> Authentication
+
+ -> Authorization
+
+ AFTER WRITING SCALER EXAMPLE , Am i authenticated in both these scenarios ?
+
+ But whether i can host a class, that needs whether I am authorized to take class or not. correct ?
+
+ Will I be able to host class, If I login with Gmail iD ?
+
+
+
+ 2nd Example ->
+
+ Whenever I enter Airport, What do i show at gate to Guard -> Passport or Aadhar and Ticket , right ?
+
+ Similarly let's say there is person whose store is on airport, they can also show their Id Card and Enter
+
+ Similarly, any Cleaner/sweeper can enter showing their Idcard
+
+ But now who is allowed to board a flight - one who has boarding pass, if i have boarding pass of dubai flight, Can I board canada flight ?
+
+ Can we say that person with right boarding pass is authorized to board a flight although anyone who has valid id card can enter airport.
+
+
+ -----------------------------------
+
+ How many of you guys have done proxy attendance ?
+
+ Is it like someone is impersonating to be you in case of proxy attendance ?
+
+ If someone will impersonate to you in real life , will you be happy ?
+ Let's say someone send mail to google to delete gmail account using your credentials, will you be happy ?
+
+
+
+ Although I dont have, but let's say I have access to delete all recordings. 
+
+ You guys already know my scaler email id an name
+ Let's say , Someone among you is envy or angry on me, and if that person delete all recordings, Do you think, scaler will be happy or other mentees will be happy in that case ?
+
+ But in this case, how can we validate, that whether it's really Anurag who has done this action or someone else claimed to be Anurag
+    
+    ----> by getting IpAddress, Location etc
+
+    This is reason, why you Id card has photo and guard validates your face with Photo
+
+   How can we stop this ?
+   -> By using MFA because Passwords can be easily compromised or leaked
+
+   First step of this MFA is Password (Static Auth) and then Otp(Dynamic Auth). 
+
+   You guys might have seen, whenever you try to login to fb or instagram, google on some new device, you get mail 
+
+   Scaler has set this limit of one session , which can also help in stopping 
+
+---------------------------------------
+
+OAUTH
+
+   Whenever you try to login on Scaler or Swiggy or Myntra, Have you guys seen this option 
+       -> Login with Google
+
+       -> Login with Facebook
+
+
+       As soon as you click this button, Have you guys seen this modal ?
+       This will only come, once you are logged into your google account. If not, first of all they will ask you google email id and password and then show this prompt.
+
+       If you press Allow, then you are authorizing someone to access your resources. - AUTHORIZATION
+
+       And when you click on "Login with Google" -> You are providing your identity (Your gmail id which will be unique)
+        - AUTHENTICATION
+
+       Both of these are taken care by OAuth
+       
+
+       Should we have a separate service for handling all this authentication related usecase, or should we put this into exiting services ?
+
+       Thats why Google/Facebook all have their separate Auth Servers
+
+       NOW WE ARE GOING INTO SUPER COMPLEX THING, SO PLEASE PAY ATTENTION ---->
+
+       Do you think before swiggy, scaler , ola can use your photos and data, should they be authenticated and authorized ?
+
+
+       IMPORTANT FLOW DIAGRAM - 1 
+
+       i) COVER TILL STEP 4 IN DIAGRAM AND TILL STEP - 2 WHILE WRITING STEPS
+
+       ii) COVER STEP 5 IN DIAGRAM AND STEP 3 AND 4 WHILE WRITING STEPS
+
+       Now, Resource Server will ask client for Proof right ?
+       How will he trust that client has been authorized by Auth-Server on behalf of user.
+
+       In your childhood, have you done this ?
+       You had stamache and you have went to principal/vice principal for half day leave and they allow you 
+
+       Now you come back to class, start packing bag and leave
+       All the sudden teacher prompts where are you going ?
+
+       so you tell, you have got permission from principal to leave
+       How will you teacher trust you ? It could be possible you are faking.
+
+       Either you should show application signed by principal or principal will send their PA as a proof, right ?
+
+       Write down analogy 
+
+       Principal -> Auth Server
+
+       Teacher -> Resource Server
+
+       Client -> you
+
+       Resources -> half day leave
+
+       Signed Application -> Token
+
+       NOW MENTION TOKEN ON STEP 4 IN DIAGRAM AFTER THIS DISCUSSION
+
+       So, in step 5, now client will also show token to Resource Server with his request to access Resources ? Right ?
+
+       MENTION SAME ON STEP 5 IN DIAGRAM
+
+       After this , Does your Resource Server know, whether token is valid or invalid ? Does it has any idea about token ? So to validate , Does it need to go to Auth Server and check whether token is original or fake ?
+
+       MENTION STEP 5 IN STEPS 
+       MENTION STEP 6 ON DIAGRAM
+
+         -> Similarly It could be possible that you ahve forged signature of your principal and now, your teacher has to go and ultimately validate with principal, right ?
+
+
+       Now My Auth Server is generating so many tokens, How will it remember whether this token it has generated ?
+       
+       It will have a DB, where it will store a copy of token and it can check in that DB and reply accordingly to Resource Server  
+
+       MENTION STEP 6 IN STEPS CREATE TABLE STORING TOKENS
+       MENTION STEP 7 AND 8 ON DIAGRAM 
+
+
+       After Auth Server has replied to Resource Server, can it give access to client now ?
+
+       MENTION STEP 9 IN DIAGRAM
+
+
+    -----------------------------------------------
+
+
+    WHAT IS PROBLEM IN THIS FLOW ?
+
+    THERE CAN BE MULTIPLE RESOURCE SERVERS AND IF EACH RESOURCE SERVER EVERY TIME CALLS GOOGLE AUTH SERVER TO VALIDATE TOKEN
+
+    DO YOU THINK, THIS IS HEALTHY ?
+    LOOK AT SCALE GOOGLE/FB WORKS, 1 MILLION VALIDATION REQUESTS/SEC 
+    LIKE OUR AUTH SERVER MAY GET THROTTLED, OVERWHELMED WITH THIS NUMBER OF REQUESTS, RIGHT ?
+
+    SO WHAT COULD BE SOLUTION ?
+
+    THINK IN BREAK'S TIME
+
+    ------------------------------------------------
+
+    WHAT IF WHEN CLIENT SHOWS TOKEN TO RESOURCE SERVER AND RESOURCE SERVER ABLES TO PARSE(DECODE AND DECRYPT) TOKEN AND GET CLIENT DETAILS, EXPIRY TIME. WOULDN'T THAT BE BRILLIANT IDEA ?
+
+    NOW AUTH SERVER NEED NOT TO STORE TOKEN IN DB AND WE WILL NOT NEED THIS INTERACTION AS WELL
+
+    RESOURCE SERVER -> AUTH SERVER -> DB FOR VALIDATING TOKEN
+
+    NOW , LET'S SUPPOSE THERE IS A secret WITH WHICH RESOURCE SERVER CAN USE TO DECRYPT TOKEN AND SAME secret IS USED BY AUTH SERVER AS WELL WHILE ENCRYPTING TOKEN 
+
+    BASICALLY BOTH AUTH AND RESOURCE SERVER HAVE ACCESS TO THIS secret.
+    IT IS PRESENT INSIDE GOOGLE BOUNDARY OR ECOSYSTEM VERY SAFELY
+
+    SO THIS IS OUR FINAL SOLUTION.
+
+    NOW LET'S DEEP DIVE INTO HOW THIS TOKEN WILL LOOK LIKE AND WHAT THIS secret WILL LOOK LIKE 
+
+   -------------------------------------------
+    
+    HOW MANY OF YOU HEARD ABOUT JWT ? - JSON WEB TOKEN
+    
+    After writing formula for signature
+    
+    sometimes signature is also 64 bit encoded
+
+    ------------------------------------------
+
+    If someone will tamper signature, what will they change ?
+    payload/data, right ? -> this will change encoded payload -> this will change signature -> let's consider this signature"
+
+    When client comes to Resource Server to access Requests, Can we say that, It will also give details (payload) to Resource Server
+    and now Resource Server can also create Signature because it has access to Secret. Now if this signature and signature" doesn't match
+    So can I say token is tampered. 
+
+    -----------------------------------------
+
+    Application -> cookies -> first cookie -> search for ey
+
+    go to jwt.io , show details
+
+    pick epoch from payload and show real expiry timestamp.
+
+    pick encoded payload from middle , go to base64decode.org and decode it
+
+    also explain each parameter in payload - issuer, audience, ...
+
+
+
+
+
+
+
+
+
+   
+
+

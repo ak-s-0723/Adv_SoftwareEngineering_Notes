@@ -1,0 +1,345 @@
+
+What do you guys think about real clouds which are there in sky ?
+  -> holding water, condensation, evaporation etc...
+
+Okay, we have been taught all this in our Science Class, But can we touch these clouds ?
+  -> No
+
+Similar to this, we have Cloud in Information Technology/Software Industry which can hold bunch of machines/servers, but very rare, we have touched or seen these machines ?
+
+Has anyone ever seen a server room ? or entered real server station ?
+
+so, ACs are continuously on and temp is single digit mostly in these rooms, because servers can heat up and some mishappening can happen.
+
+Similar to clouds in sky, these datacenters are also kind of inaccessible because of lot of security and such temp conditions.
+
+I used to work in a product based company - Cadence Design Systems
+
+Has anyone heard about mentor graphics, synpsys, cadence ?
+
+In whole world, there are just 3 companies who are into EDA (Electronic Design Automation) domain. These companies build softwares which are required for chip designing. so all these big players like Apple, Nvidia, Qualcomm, Intel will be getting softwares from these companies.
+
+So i was telling, Cadence second largest office in world is in Noida. I used to sit on ground floor and on same floor, there was big server room as well, In off hours, one person used to come and monitor if everything is fine or not. He had a special IdCard. So once or twice I also used to have sneeek peak of room, like there were lot of wires, machines and chilled room, like we see in Sci-Fi Movies.
+
+
+Let's see definition of Cloud Computing ---
+
+Now let's go on and see what's need of this.
+
+Who wants to be next Mark Zuckerberg ?
+    -> Let's say suman wants to become next MZ.
+
+    He already knows frontend - react,js,css,html and now suman has also learnt about Backend and become PRO in it.
+
+    Let's say suman has got some idea which is very much liked by everyone in peers and relatives and teachers and HODs in scaler
+
+    Since he has become well versed with frontend and backend, he has created a new website (some AI Tool) and he wants everyone to go to his website.
+
+    How will I , palanivel, yash all will go to his site ?
+    What is needed ?
+       -> success, promotions, marketing
+
+    But before this, where is his website running ?
+    On localhost:8080
+
+    If it is running on local machine, how can ppl access it ?
+    What is first thing, so that people can access the website ?
+       -> available over internet, api endpoint
+
+    In case, you want to reach some bookstore for buying your favourite book, Can we say that, you can only reach that book store if you knows the address
+    -> What is address in terms of computer networks ?
+     IP Address
+
+    Similarly in this case, if ppl knows IP Address of this website, can people reach this website ?
+    
+    Show "what's my ip" on browser window
+
+    Check your ip and send me in chat
+
+    so you see there are 2 different types
+
+    -> One is this form  -> ipv6
+
+
+    -> other is this   -> ipv4
+
+
+    Explain IPV4    
+
+
+    Can you guys open calculator, and tell me what's answer
+
+    Is it coming like 4 Billion ?
+       -> Do u guys think, there will be just 4 Billion Devices connected to internet ?
+
+    Around 5-6 devices are around me only which are connected to internet.
+    
+    How many devices are connected to internet near you ?
+    -> Send me in personal chat
+
+    If I will sum total all devices we have around, number will be near 500
+    But as per 256*256*256*256 = only 4 Billion Addresses possible.
+
+
+    Let's take an eg. In your home, you have your mother, father, spouse and let's say one kid. 
+    Let's say you order something on swiggy/zomato, Do you guys think, there will be 5 different addresses needed ?
+
+    For each person, single address is there
+
+    It's like
+
+    A
+    Address
+
+
+    B
+    Address
+
+    With help of name, you will be able to differentiate like whose order or parcel is there
+
+    Also, let's say yash lives here in 7, Worli and in same society, there is one more yash, who lives in 11,Worli
+
+    If some parcel will come, so parcel guy would clearly know in which home, he has to deliver parcel ? this or this 
+
+    Can we say that In this local network , only one yash is possible
+    It could be possible, we can have multiple yash in same house as well
+
+    There are 2 yash, but in separate networks
+
+    Let's say ip address of someone is 220.221.219.1
+    How are you getting this IP ? Obviously you will be connected to internet, via some ISP like Airtel or Jio 
+
+    Your all devices is connected to one of these network providers
+
+
+    These IP Addresses are distributed by an entity known as ICANN and these ISPs are on betting/purchasing side.
+
+    Is it possible that IP Address you have, similar address below to some person in tamil nadu, who would be enjoying his fish and rice rn having a ISP connection different than yours
+
+    With this, our problem of 4 Billion Addresses got solved
+    There will never be shortage of these addresses
+
+    Try reading this article - Can 2 ips be same ? - https://www.geeksforgeeks.org/can-two-ip-addresses-be-same/
+
+    ----------------------------
+
+    Let's got to point, where we started, x has created website, which we want to demonstrate to everyone 
+
+    He wants everyone to use. What could be possible problems ?
+      -> Let's discuss this taking very simple eg of sweet shop
+
+    This topic is boring, trying to relate with as many examples as possible.
+
+    1) Let's say, yash wants to open a sweet shop, He has seen a plot which costs whooping 2 cr. Do you think, this much investment is worth when he is just starting with shop
+
+    At this stage, he doesn't have an idea whether his idea of sweets will work or not , whether people will like sweets or not 
+    So putting 2 cr on risk , it's definitely not a good idea.
+
+                          |
+
+    Similar to this,  if he wants people or traffic to come to his website, he has to buy public IP just like google or facebook. Do u know, these public IP cost too much. So again, it's a risk
+    whether his website will get traffic or not. He will be able to make money or not. So should he buy this license or not ?
+
+    So starting investment can be tough/cumbersome
+
+
+    2) Let's say he has not done this big purchase. He has rented some shop in his neighborhood and opened sweet shop there. And now, after 2-3 months, his business has flourished, earining crazy, but now scene is people have to wait for hours in queues to get sweets. There is  not plenty space in his shop.
+
+    Overwhelming situation is there. He is making 5 kg sweets per day, but demand is of 10-15 kg
+
+    Do you think, this will be good experience for his customers ?
+    and he will be able to retain customers like this ?
+
+                               |
+
+    Similar to this, his website has become tooo famous and lot of traffic is there, that much that his servers are getting heated, 100% cpu consumption everytime. In this case, his system can fail anytime 
+    
+
+    So we saw 2 major problems
+    1) Initial investment can be big
+    2) Scaling problem can be there
+
+    Let's see how these problems can be solved. For solving this, we have something like cloud providers which are providing bunch of infra like servers, queue, db at minimal cost and pay as you use model.
+
+    Which cloud providers you know about ?
+    -> Azure
+    -> AWS
+    -> GCP
+    -> OCI
+
+    90% of market is under these.
+    Lets focus on this term "pay as you use" model.
+
+    Let's say yash has noticed, that between 12 pm to 2 pm there is lot of traffic  (~10000 requests per sec) and after 8 pm, traffic is not that high.
+
+    So between 12 pm to 2pm , you need 100 servers, but when load is managable or less, you just need 30-40 servers. Rest of day, my remaining servers are just idle.
+
+    let's say one server cost 20k, so 20000 * 100 = 20 Lakh
+
+    Do you think that you will do this much investment ? - No
+    What you can do is, go to one of these cloud providers and tell them that I need your 100 machines for some time, and will pay for those 2 hours. 
+
+    If they charge, 500 rupees per hour,
+    1000*30 days = 30000 <<< 20,00,000
+
+    So, your machines are like, after every 5 years, you have to replace them, so again, you have to pay 20 Lakh,
+
+    But in this case, 30000 * 12 * 5 = 30000 * 60 = 1800000 << 20 Lakh
+
+    That's how its better to go to cloud providers rather than buying infra on own. Thwy will do scaling up/down whenever needed
+
+    So there was a time around 2019-2020, where they AWS used to advertise heavily on "pay as you use" thing
+
+
+    ---------------------------
+
+    These cloud providers provide lot of Managed Softwares (Services). Which all you guys know
+                       -> EC2
+                       -> S3
+                       -> Lambda
+                       -> Queues and Topics (PubSub)
+                       -> SQL/NoSQL DB (RDS)
+
+
+    Today, we will be covering EC2 , which is very similar to E = mc2
+
+    Full form is 
+
+    Elastic -> Do you have elastic in you pyjamas , flexibility in terms of usage, pay and scale
+    Cloud -> Availability on cloud
+    Compute -> something which has CPU and RAM
+
+    Let's write formal definition for EC2 ----
+
+
+    Let's cover one small thing, which i missed at top in flow
+
+    IPV6 --
+
+    IP v6 is enhancement on top of IP v4. IP v6 is faster as well.
+    It came in 1996 only
+
+    ----------- BREAK --------------
+
+
+    After Break, we will go and create an EC2 Instance and RDS Instance.
+
+    Please create your AWS Accounts, It will ask for your PAN. It will ask for Debit/Credit card and will deduct 2 rupees only for account setup. You can spend this much for your learning purpose.
+
+    I will try to wind up early
+
+    -------------------------------------------
+
+    SHOWING AWS EC2 AND RDS ON AWS CONSOLE
+
+    -> I have already created account, but there will be somewhere option of free tier.
+
+    -> By clicking on Services, show them different different genre and show options in each, Show them Databases
+
+    -> Let's say you don't know whats name of offering, so you can simply search for what you need, eg-mysql on search bar and it will give you options.
+
+    -> Go to RDS and show them all options
+
+    -> Show them S3, ML , IoT
+
+    -> Go to EC2 and show them definition and then go to EC2
+
+    -> Let's see how we can create an instance
+
+    -> Go to Launch Instance
+
+        Put name whatever you want
+
+        You can choose OS, Amazon Linux and Ubuntu are most famous
+
+        Show them Machine Image option
+        If you want to work with ML Models and need a heavy machine, you can choose that. Show them dropdown.
+
+        We will choose which is available in free tier
+
+        Show them instance type, powerful machine with 384 gb of RAM
+
+        Tick mark Http and Https Request
+
+        Have you guys heard about this SSH option. Can someone explain in chat, what is SSH -> secured shell
+
+        In case we want to see logs on server, we used to do SSH to that server and then try to read from a particular path 
+
+        In Amazon, different different teams used to store logs differently - some used to store on Cloudwatch which is again an offering from AWS
+
+        Some used to store in AWS Bucket. 
+
+        On servers itself, we used to store timber logs. there is service with name timber which is responsible for writing logs at particular location. You just need to ssh and can see logs
+
+        We don't need these Advanced Tools for now.
+
+        Every option has lot of info, Just need to click on Info Option to see it.
+
+        Last step is clicking on Launch Instance. Those who have been following me, till this step. Once you will click Launch Instance, your instance will be made
+
+        Once made, just ping me in chat.
+
+        Then go to created instance. select it
+
+        show ip v4 address which we just studied
+
+        Go inside your instance by clicking on it
+
+        Show Monitoring section , CPU Utilization
+
+        Let's try to connect to server. Click connect button
+
+        Go to ec2 instance connect and press connect button
+
+        You can explore this 
+
+        Okay, this is what i wanted to show on EC2 part.
+
+        Let me stop instance. You guys can also stop. Rn, we don't need it.
+
+        -------------------------------------------
+
+        Right now, In productService and UserService, we are using MySQL Server 
+
+        If u guys remember url - localhost:3306 
+
+        So let's say my service running on some ec2 instance, and it's corresponding database also on cloud, basically RDS rather than localhost, that way, both things will be configured on cloud
+
+        Let's create database
+
+        create database option
+
+        Let's choose MYSQL
+
+        See it's just few clicks, when we were configuring Hibernate and JPA, we need to follow lot of steps.
+
+        Choose free tier
+
+        There will be text written AWS Secrets Manager. See this is what we have been talking about in Authorization section
+
+        Just like we fill bank form. 70% of form, we don't pay attention to.
+
+        Similarly here, just fill up the form.
+
+        If you guys remember, we were storing username and password for my localhost
+
+        now I can put up URL of this RDS Instance and put this username and password and it will connect to this database
+
+        I will not create right now, but you guys can create.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,511 @@
+
+How many of you guys have played with Lego Blocks in your childhood ?
+
+Like there are blocks with which you can construct car, building , truck something ...
+
+Show on net, if they didn't know
+
+If you guys will have these lego blocks, what is first thing you will build ?
+
+Okay, let's say you guys will build car, tower ...
+
+Did you guys get any manual with these blocks which has step by step description of building something, right ?
+
+Now just think, if that manual won't be provided, you will start building something simple based on your imagination
+But if that manual will be provided, your decision of what you will build get influenced, obviously, you will see something and try building that, no matter even if it's complex but because you have steps, you will still build that.
+
+Similar to this, In last class, we have studied about EC2 Instance
+
+An EC2 instance is nothing but just a machine with RAM and CPU which
+we have taken on Rent from AWS.
+
+Now, do you guys think, we just need one EC2 instance ?
+
+Let's say, we want to host our user service. Finally will there be just one instance ?
+      -> Multiple Instances
+
+In last class, when we defined EC2 Instance, Did we define Load Balancer, Did we mention anything about scaling ? 
+
+Let's say, you are developer, who has deployed your service on EC2 Instance and you have observed pattern
+
+at 10 am    100 users
+at 12 pm    1000 users
+at 3 pm     10000 users
+at 8 pm     10 users
+
+In each of these cases, you want to scale up and scale down your services, right ?
+
+Let's say, you have 5 EC2 instances at 10 am and as load or number of requests increased at 12 pm, obviously 5 instances won't be enough, so you need to increase instances (may be add 5 more instances)
+
+If I don't do this scaling up, what will be repercussions ?
+    -> req dropped, cpu utilization high, system can burst
+
+Again at 3 pm, again traffic is so high, so you will double instances now 
+At 8 pm, you don't want 20 instances to be running for very very few requests, otherwise it will cost you
+
+why un-necessarily have bills, you want to shut down 18-19 instances and just keep 1-2 instances running.
+
+You are software engineers and would see same type of graphs on AWS as well. How many of you guys have heard about Bell Curve ?
+Most of things follow this type pf pattern only
+
+Since you are service owners, will you guys be just looking at these graphs everytime and as soon as you see load is increasing, increase the servers and decrease servers as load decreses. 
+Let's say one day at 6 pm, you get tooo much load which wasn't expected, so you have to add more servers all the sudden in panic.
+
+What should be the solution ?
+
+You would be more than happy, if some machine or some automation takes up this responsibility.
+
+So In AWS, we have something which is known as Elastic Bean Stalk which helps us with 
+1. Monitoring
+2. Scaling Up/Down
+3. Deployment
+
+So this is just like your personal assistant, one time, you have to provide rules and all configuration and it will take care of things and take up burden from your shoulders.
+
+     
+GIVE FORMAL DEFINITION OF ELASTIC BEAN STALK
+
+Also tell me one thing, when we were creating user service or product service, were we discussing, how much load will be there on our servers, how we will monitor and so on, how requests will be served
+  -> No, we were just interested in talking about logic part because we knew that, all those things will be taken care by these cloud providers
+
+Now, we will go to AWS Console and create EBS
+Request you guys to follow side by side.
+
+Remember last time I mentioned, just fill form like we fill forms in bank, but today it won't be like that, we will be filling very carefully after understanding each point. We will learn many more things while filling the form  
+
+-----------------------------------
+
+In this course, we will not go and use all AWS Offerings, but in today's class, we will atleast read and get information about most AWS Offerings
+
+You guys might be thinking, lot of reading again, will be boring. but I have lot of examples and you will go back with happy mood out of this class.
+
+Amazon Console
+
+search for elastic beanstalk and create application
+
+Do we need web server env or worker env
+
+Explain both of them - Relate Alarm Clock with Function, show them on console, just like chron job.
+
+Do we need our service to be just running 5-10 mins and then go to sleep ?
+
+If you will ever go Amazon, there are 70-80% chances, you will be creating lambda
+
+name = ProductService
+
+ENV INFORMATION
+
+  What is Domain ?
+
+  How many of you guys have mobile phones, let's say you want to ring me. Will you search for my name and then press call button or you guys remember my phone number , type that on keypad.
+
+  Similarly we don't remember on which IP Address a particular Website is hosted, but we can easily remember domain name like google.com , scaler.com
+
+  Let me show you ip addresses for google servers.
+  search "google ip" and open NsLookup.io, copy ip 
+  paste and it will open google.
+
+  Domain is much easy to remember.
+
+  Let's leave it blank. We don't need any particular domain.
+
+
+PLATFORM
+
+  We will go with managed platform
+
+  Do you see some similar options here ?
+
+  -> Our code is in which language ?
+  Let's select java
+
+  -> Which version of java we have chosen when we created project on springboot ?
+      -> 17
+
+APPLICATION CODE
+
+  So we have our code of ProductServiceReady.
+  
+  Can we upload ?
+  
+  But what should we upload ?
+
+  Is my code in some s3 bucket ?
+
+  Show them S3 Bucket and give them info about scaler notes , recordings.
+
+  In azure, we have blob storage.
+
+  Which file should I upload ?
+     -> JAR
+
+  You guys know how to create jar file in IntelliJ
+  
+  open IntellIJ and show them how to create JAR File
+
+  Let's create jar file for productservice
+
+  Before this, remove @primary from productservicestub and put on storageproductservicestub and comment testcase depending on productservicestub.
+
+  Show "m" on right side. This stands for maven.
+  click on that
+  Go to projectname -> lifecycle 
+
+  Right click on package and run maven build  
+
+  Once completed, there will be this yellow yellow dirty fellow Target Folder, just open this
+
+  You will find 2 types of JAR
+
+  .jar and .jar.orginal
+
+  You guys know differences ?
+
+  In .jar, we have source code, depdencies and resources
+
+  In .jar.original file, dependencies are missing.
+
+  In which case, .jar.orginal will be needed ?
+    -> Let's say I have dependencies and just want source code. 
+
+  Also since .jar.original contains dependencies, so it's size will also be big.   
+
+  Even if we don't upload now, we can upload later as well once your elastic bean stalk is ready.
+
+  So dw.
+
+  Version label means ?
+
+  we can keep v1 for now.
+
+
+  PRESETS 
+
+  We can select custom configuration because I want to show you all the things.
+
+  STEP-2
+
+  SERVICE ACCESS
+
+  Read description
+
+  Let's understand this with an example.
+
+  Who wants to be mayor of city ?
+  Let's say x wants to be mayor, he has blueprint, where he wants to build parks, residential properties , commercial areas and so on,
+
+  Do you really think, it will be x who will go and build everything ?
+       -> No
+          He will hire some contractors/architects and tell them what to be done and so on
+
+          At that time, wherever it's about guiding labour, Can we say that , at that time, contractors are acting on behalf of x, thats why he will be able to guide labour
+
+          This is known as service role.
+
+          Service role is nothing but set of instructions given with some set of permissions/rights to do something on behlaf of actual user.
+
+
+           Here also if we want to give authority of scaling up, down and monitoring, so we need to provide some access and rights to Elastic bean stalk. And how we will do that - using service role.
+
+           Choose and use new service role
+
+           show them default role
+
+           show permission set
+
+    EC2 INSTANCE ROLE
+    
+    When do guys were doing engineering, how many of you had friends from different branches ?
+
+    All of you guys had library card.
+
+    Did you guys issue same books or you issue based on your branch ?
+
+    Someone whose branch is cse or it, they will issue OS,DBMS, Java books
+
+    Someone's branch is mechanical, they will issue some mechanics or thermodynamics or fluids books.
+
+    Similarly we will have Instance Profiles and all will have access to our EC2 instances, but their role or responsibility will be different. Someone will be doing monitoring. Someone will be doing scaling. Someone will help in deploying.
+
+    Even this will be default.
+    Let's see permission details.
+
+    https://medium.com/devops-dudes/the-difference-between-an-aws-role-and-an-instance-profile-ae81abd700d
+
+    Instance Profile is already selected as soon as I selected Role
+
+    Role means permissions and instance profile means who will be doing actions based on permissions.
+
+
+    Click next
+
+    ----------------BREAK------------
+
+    STEP - 3
+
+    VPC
+
+    Have you guys heard about VPC
+
+    Google would have some datacenter where it's servers would be there, like somewhere in Mumbai or Hyderabad. So that one place can be known as VPC. 
+
+    We will cover vpc in detail in next class.
+    But for now, just think vpc is a place where multiple resources or machines belong to one person or entity.
+
+    As soon as i selected VPC, I have been given few subnet options. Let me select 2 subnets.
+
+    Can anyone tell me why I selected 2 subnets instead of one.
+
+    Subnet is nothing but just a machine which has some ip address.
+
+    Let's say x is going from Jaipur to Ajmer and highway is closed. Will x be happy ?
+
+    and if govt says, give us 6 months, we will build another highway. Will that be acceptable  and there is no other way ?
+     -> No, because for 6 months, you can't go to
+     Ajmer. 
+
+     So here we are saying, let's say one machine goes down, choose next one.
+
+     Database we have done last time, so will not waste time. Let's move forward.
+
+     click next.
+
+
+     ROOT VOLUME (BOOT DEVICE)
+
+     Just tell me what is this signifying ?
+
+     -> Hard-disk
+
+     What is fullform of SSD , Anyone knows ?
+                          -> Solid state drive
+
+     CLOUDWATCH
+     
+     How many of you guys know cloudwatch ?
+
+     Let's understand this with very simple example.
+
+     What is duty of Class Monitor ?
+
+     Whenever teacher goes out, he writes names of naughty students on blackboard. He is responsible for mantaining silence in absence of teacher.
+
+     Very similar to that, Cloudwatch does monitoring and makes sure, everything is working fine, otherwise it will send you alerts
+
+     Show them cloudwatch
+      -> see there are logs, alarms, events ...
+
+      Let's select monitoring interval to 5 min only.
+
+
+      EC2 Security Groups ->
+
+      How many of you guys have security guard at your home or your colony ?
+
+      So whenever there is a unknown person like swiggy rider or some flipkart rider, he asks him, order is for which flat and writes up that information.
+
+      Or let's say there is some unknown person entering into society, he will do enquiry. But does he ask you, who are you, where are you going ? Where do you want to go ?                    
+
+      So security Guard has some rules, whom he will question, who he can't question. Whom he can allow, whom he can't allow.
+
+      Similarly we have Security Group.
+
+      last time, we discussed that our database is in aws cloud, do you think, that anyone would be able to connect to your database, like there will be so many people whose so many services will be on cloud, should i allow anyone to connect ?
+             -> No
+
+      only your EC2 instances, where your service is there should be able to connect.
+
+      If you put or mark up entry of your user-service into this security group, then only it will allow ec2 on which user-service code is there to connect to rds instance which has user service database.
+
+      Select both the entries.
+
+      It's kind of firewall or filter.
+
+
+      CAPACTITY
+
+      AUTO-SCALING
+
+      Should we choose single instance or load balanced ?
+
+        -> Load Balanced
+
+      Let's select min and max number of instances.
+      Putting 1 and 2. You guys can put any number.
+
+      Fleet is nothing but bunch of servers.
+
+      select combine purchase options and instances
+
+      Set your maximum price
+      0.001
+
+      On demand above base
+
+      Let's say, I want to add more instance, when traffic goes above 50%.
+
+      Let's say we have selected max as 2 and in case, load is really high to be managed by 2 instances, we don't want AWS to sit and see whole tamasha
+
+      That's why written to add more instances as soon as cpu utilization goes above 40%
+
+      SCALING TRIGGERS
+
+      CPU Utilization
+
+      Average
+
+      Percent
+
+      Upper Threshold 90
+
+      Lower Threshold 25
+
+      I am setting rules for scaling up and scaling down.
+
+      Period
+
+      Breach Duration
+
+      Breach means, something went wrong and we only want to scale if we observe this behavior for continuously 5 min.
+
+      When continously cpu util is going above 90% for 5 min, then add up a new server.
+
+      LOAD BALANCER TYPES
+
+      You guys would have studied load balancer types in HLD.
+
+      Application load balancer is software based.
+
+      Network load balancer is hardware based. 
+
+      Both works at different layers of OSI Model
+
+      Let's select Application load balancer.
+
+      Let's say you guys have one EBS for ProductService and one EBS for UserService.
+
+      Do you want to share load balancer or have a dedicated load balancer ?
+
+      -> dedicated.
+
+
+      LISTENER
+
+      This means, on which port you allow requests to come. Keeping 80 by default.
+
+      PROCESSES
+
+      What will be processes ?
+
+      You might want to check health of your service.
+      So it will continuously be calling "/" path.
+
+      If I will open postman and do localhost:8080/
+
+      what will be response ?
+         -> NOT FOUND
+         Because rn, I have no service running.
+
+         Similarly, in this case, if It call "/" and receive Not Found, that means there is somthing wrong with your service.
+
+         People won't be able to call your service.
+
+        Uptil this point, You would be knowing that we are storing logs in S3 Bucket
+
+        Can you answer why store in S3 ?
+
+        Why can't store in server ? I told you guys last time na, that we can do SSH and see logs on server, then why not store on server and go to s3 ?
+
+        Let's say today you are getting instance with ip 112. Are you sure that, tomorrow also you will get same instance ?
+
+        once instance gone, your logs also gone. right ?
+        Let's say there is some ticket, for which you want to do debugging, but now, you are not sure of server where logs will be there.
+
+        So can we say that S3 will be more reliable source of logs. Consistency will be there.
+
+        Discuss about S3 Glacier Archive and Deep Archive.
+
+
+        STEP - 5
+
+        HEALTH REPORTING
+
+        Select CPUSystem
+
+        Select InstanceOk
+
+        There are just other metrics.
+
+        Just Read about this. These are mandatory, otherwise we will get error as we click next.
+
+        MANAGED PLATFORM UPDATES
+
+        Lets say There is some update on EBS System, may be some bug fix or new functionality, so they are asking us, when do we expect minimum traffic, so that they can do these upates as some downtime expected.
+
+        Similar to renovation done in schools after summer vacations, like walls painted, seks repaired.
+
+        why done in summer vacations ?
+           -> Because very less people are there who come to school.
+
+        And they can email us as well on this email id, which we will add.
+        
+
+
+        ROLLING UPDATES AND DEPLOYMENTS 
+
+        This is the last part, we will cover today.
+
+        Let's say, you have updated code of your product service, added some more apis and integrations and you want, your latest version or changes should be deployed to all servers.
+
+        This is how we want those updates to go
+
+        Will you deploy to all hosts at once ?
+             -> No
+
+        Let's suppose, there is some bad commit which bring your service down.
+
+        So better to do it slowly host by host
+
+        So that with bad deployment, if your host goes down, or you see that your all requests are failing, you can revert back quickly, rather than whole service going down at once.
+
+        Select Percentage
+
+        30 at a time
+
+        30% means percentage of hosts on which you want to do deployment.
+
+        ENVIRONMENT VARIABLES
+
+        Ver similar to application properties
+
+        let's click next.
+
+        This is just a summary of whatever sins we have done uptil now.
+
+        on clicking submit, it will start creation of your EBS.
+
+        As a homework, you will be creating it for both user and product service.
+
+        This is what i wanted to cover today
+
+        Thanks
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,180 @@
+
+COMMIT - https://github.com/ak-s-0723/ProductCatalogService_April/commit/51a37fe8dd2ec6292d68b9c3cb345a0a761f3ac2 - practiced by me
+
+https://github.com/ak-s-0723/ProductCatalogService_April/commit/4e905d47fb29e29c06900f43cb25c73cf87ef88c - covered in class
+
+NO NEED TO ADD ANYTHING IN POM.XML
+
+
+Let's create UT  for Calculator class first
+
+1. Show how to generate Test for any source file by right clicking class name
+
+
+2. Discuss Naming Convention for Unit Test - mostly followed in Industry
+
+Test_Name_When_Then -> These minor minor things differentiate you in interviews and when considered for promotions
+
+ -> Add HappyPath
+
+ -> Divide SadPath ----> assertThrows(ArithmeticException.class,()-> calculator.divide(1/0));
+
+
+ -------------------------------
+
+ Start with ProductControllerTest
+
+  - Add @Autowired ProductController 
+
+  - Ask if @Autowired @IProductService will be there - explain, we discussed mocking and are we mocking or calling real dependency. , Add @MockBean
+
+  - Is this a component or service ?
+  Add @SpringBootTest annotation
+
+  - Difference between @mockbean, @mock , @injectmock - https://stackoverflow.com/questions/44200720/difference-between-mock-mockbean-and-mockito-mock
+
+FIRST UT --->
+  - Arrange with (new Product()) first
+  
+  - Debug and see what product we are receiving 
+
+  - Can we do better, like hardcode Product object and it's parameters. 
+
+  - Remember from last class, that our UT will be deteministic , nothing should come as surprise
+
+SECOND UT --->
+
+  //Arrange
+  when(productservice.getProduct(any(Long.class))).thenThrow(new RunTimeException("something went very wrong"));
+
+  //Act and Assert
+  assertThrows(RuntimeException.class,() -> productController.getProduct(1L));
+
+
+THIRD UT
+
+  //Act and Assert
+  assertThrows(IllegalArgumentException.class,() -> productController.getProduct(0L));
+
+  Don't you guys think, we should also check on whatever messsage we are getting 
+  So how can we do that  ?
+
+  Exception ex = assertThrows(IllegalArgumentException.class,() -> productController.getProduct(0L));
+
+  assertEquals("id is invalid",ex.getMessage());
+
+
+  Discuss @DisplayName as when Tests run , I am not getting much meaningful information of what failed and what not, so to give more clarity, I can add this annotation and put names
+
+  Discuss Verify to check interaction with other mocks
+
+  verify(mockobject,times(1)).getProduct(1L);
+
+
+  -----------------------------
+
+
+  MVC Tests ->
+
+  If you guys remember Restaurant Example, what is role of Controller ?
+
+  Client send request to some end point and request dispatcher forwards it to controller based on that endpoint
+
+  Client just knows these endpoints, thats why we have been adding these annotations
+
+  GetMapping , PostMapping etc ...
+
+  or Does our Client knows which method in which controller will serve our request ?
+
+  client knows endpoint and API methods.
+
+  Have we tested that whenever GET request is made at /products , it will reach our product controller and our product controller sends response what client expects 
+
+
+  So now, we are going to test that, We will make request to some endpoint and whether we recieve proper response or not.
+
+  So in this cases, I will not write @SpringBootTest, we use @WebMvcTest(ProductController.class) , whenever I am going to test such classes which has exposed REST Endpoints and in brackets, I write name of class which i want to test
+
+
+  Now, I will not do @Autowired ProductController because I don't want to test ProductController, I want to test Endpoints
+
+  I will add a dependency which will help me in performing such tests MockMvc 
+
+TEST - 1 GetAllProducts()
+
+
+runs first
+
+   mockMvc.perform(get("/products")).andExpect(status().isOk());
+
+   this will give error , then add @mockbean iproductservice
+
+runs second   
+
+   Explain Content and conversion 
+   from object -> JSON -> string
+
+   mockMvc.perform(get("/products")).andExpect(status().isOk())
+                                    .andExpect(content().string(""));
+
+   this will give error expected [] as return type is list                                 
+
+runs third
+
+   After this create productlist and 
+
+   when(productservice.getProducts()).thenReturn(productlist);
+
+   mockMvc.perform(get("/products")).andExpect(status().isOk())
+                                    .andExpect(content().string(objectMapper.writeValueAsString(productlist)));
+
+
+runs fourth
+
+    .andExpect(jsonPath("$[0].title").value("Test2"))
+    .andExpect(jsonPath("$.length()").value(1));
+
+
+
+
+----------MIGHT SHIFT TO NEXT CLASS-------------
+
+
+Test - 2 createProduct()
+
+  public void Test_CreateProduct_RunsSuccessfully() throws Exception {
+        //Arrange
+        ProductDto productToCreate = new ProductDto();
+        productToCreate.setName("Iphone");
+        productToCreate.setDescription("Fastest Iphone ever");
+
+        Product expected = new Product();
+        expected.setName("Iphone");
+        expected.setDescription("Fastest IPhone ever");
+
+        when(productService.createProduct(any(Product.class))).thenReturn(expected);
+
+        //Act and Assert
+        mockMvc.perform(post("/products")
+                       // .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(productToCreate)))
+                .andExpect(content().string(objectMapper.writeValueAsString(expected)))
+                .andExpect(status().isOk());
+    }                    
+
+
+    This will fail as we have not provided contentType , so after failure, add this contentType     
+
+
+    If time permits, show them  on both Tests
+
+    .andExpect(jsonPath("$.title").value("IPhone15"))
+    .andExpect(jsonPath("$.length()").value(10));         
+
+
+
+
+  
+
+
+

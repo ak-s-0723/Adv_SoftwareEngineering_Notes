@@ -1,0 +1,500 @@
+Commit id - https://github.com/ak-s-0723/PaymentService_April2024/commit/7aeb4903e3524b1d47fe87c029bc1aa098dbdbac
+
+
+You have to create an account on stripe. It will also ask for PAN and choose sole proprietership in ownership
+
+Go to dashboard.stripe.com to see more details
+
+Which API we integrated last time for Razorpay ?
+   -> generatePaymentLink()
+   -> let's search for "create payment link stripe api"
+
+   https://docs.stripe.com/api/payment_links/payment_links/create
+
+   Let's take a look at api signature and what parameters it take
+   
+   So, we need an api key to build Stripe client
+
+   Like last time, we needed id and secret
+
+   Here, if we see, Line items is taking 2 parameters,
+
+   quantity is of long type, which is fine
+
+   but what is this in price. Does this look like normal price ?
+
+  Let's deep dive into documentation of price
+
+  Open Price Page, so that thing was id of price object
+
+  let's take a look at unit_amount, this needs to be in whole Integer
+
+  Why do you guys think, this needs to be in whole integer
+
+  If you guys remember in razorpay as well, we have put whole integer only
+     -> To avoid round off error
+
+  so there is something like float approximation problem
+  
+  https://stackoverflow.com/questions/6713673/how-can-i-handle-precision-error-with-float-in-java
+
+  Let's say you have data of 1.95 and it is rounded off to 2. Do you guys think, that is acceptable in banking ?
+
+  like, let's say, you have debit x amount, and you are seeing x+1 or x-1 amount in your statement or passbook, won't you get confused ? 
+
+  thats why it is taken as integer only and because of that, it helps in maintaining precision
+
+  just go through this stack overflow link to get more details.
+
+  Also, thats why it telling us to put price in cents, similarly in Razorpay, it takes price in paisa, rather than rupees, if you guys would have paid attention that day.
+
+  Can we say that, we can create price object needed for this line item
+
+  Let's code this now.
+
+
+  What should be our first step ?
+     -> Add dependency in pom.xml
+
+     -> Let's search for "maven stripe java"
+
+     https://mvnrepository.com/artifact/com.stripe/stripe-java
+
+     create file StripePaymentGateway which will implement PaymentGateway and it's method
+
+     Let's look at first line, do we need any Stripe client or something ? -> No
+
+     It just needs api key, thats it.
+
+     lets add a variable and put @value("${stripe.apikey}") on top of it for reading api key from application.properties in this file.
+
+     and inside this function , write
+
+     Stripe.apiKey = this.apiKey;
+
+
+     Copied code for PaymentLinkCreateParams
+
+     Now, do we need to go with this hardcoded price ? --> No
+
+     We will create price object or not ?
+
+     Let's go to price documentation.
+     In left side tab, we will see an option of create a price
+   
+     create a new function with name getPrice
+     copy that and paste code in this function
+
+     add try catch for StripeException
+
+     Now let's move to main function, where we will call getPrice()
+
+     When we were integrating with razorpay, were we taking any parameters ?
+
+     were we taking amount ?
+
+     so this amount can come from there , right ?
+     rather than hardcoded
+
+     pass that amount to getPrice and where we are building paymentlinkcreateparams, take
+
+     price.getId(), rather than hardcoding that id
+
+     let's do try catch in parent function as well.
+
+     return paymentLink.getUrl();
+
+     Does this look good now ?
+
+     Let's go to strategy and add it's bean and choose stripe now in getBestPaymentGateway()
+
+     ------------------------------------
+
+     Have I added value of api key in application.properties ?
+        -> No
+
+
+     Let me show something.
+     Let's go to stripe dashboard
+
+     https://dashboard.stripe.com/test/dashboard
+
+     On top right, you will see Developers, click on that
+
+     Do you guys see API Keys ?
+
+     We will see secret key and we have to pick that
+
+     Paste your secret key in application.properties and save
+
+
+     Now let's run this and let me open postman as well.
+
+     run this and show link
+
+     open link
+
+     Uptil this point, we have done whatever we have done in last class as well.
+
+     now lets move to next level
+
+     Now what details, should I put on this screen ?
+
+     Anyone wants to give their card information ?
+
+     For these purposes, we have test cards also provided
+
+     search "test cards stripe" on google
+
+     open https://docs.stripe.com/testing
+
+     Scroll down, there will be lot of cards available
+
+     copy card 4242424242424242
+               Date - any future date
+               CVC - any 3 digits
+
+      Put EmailId - anurag.khanna_1@scaler.com
+      
+      Put cardholdername - Anurag Khanna
+
+      Put Billing Address
+      Country - United States
+      Address Line1 - abc
+      Address Line2 - def
+      City - Seattle
+      State - Washington
+      Pin - 98101
+
+      There were bunch of problems which faced.
+      Let me share those details.
+
+      In our code, what is currency type ? - "usd"
+      So I tried with "inr" first and this Address Details section didn't show up.
+
+      And As soon as I click on pay on this section, some api call was going and taking Address as null, and everytime, it was failing.
+
+      Payment will be done after "clicking pay now"
+
+      Let's go on Transactions Page on left pane on Developers section in dashboard.
+
+      Can you guys see, this is payment just done now.
+
+      Let me open this up.
+
+      If you guys see, all these zip, pin checks are there, that's why I have passed valid values.
+
+      ---------------------------------
+
+      After Payment is successful on PG, where are we redirected
+
+      If you guys remember from last class ->
+      callback URL takes us to merchant site,
+      right ?
+
+      Are we calling any callback Url here rn ?
+         -> No
+
+      Shall we call ?
+      
+      Let's see how we can add this callbackUrl
+
+      go to create Payment link page only - 
+
+      https://docs.stripe.com/api/payment_links/payment_links/create
+
+      Do you guys see after_completion ?
+
+      It has type, which is redirect
+
+      Basically these are actions, which we want to do as soon as payment is completed
+
+      Let's read what is written under "redirect"
+
+      Can I say, from here I can configure my callback Url ?
+
+      Let's add this in our code
+
+      Before PaymentLinkCreateParams Build()
+
+      Put . and it will suggest you
+      "setAfterCompletion"
+
+      .setAfterCompletion(
+        PaymentLinkCreateParams.AfterCompletion
+        .builder()
+        .setType(PaymentLinkCreateParams.AfterCompletion.Type.REDIRECT)
+        .setRedirect(PaymentLinkCreateParams.AfterCompletion.Redirect.builder()
+         .setUrl(https://scaler.com)
+         .build())
+       .build())
+
+    Lets rerun code and see 
+    
+    make call on postman -> generate link
+
+    do payment on that link -> it will redirect to scaler.com
+
+    NOW WE HAVE SEEN AND TESTED CALLBACK URL AS WELL
+
+    ----------------------------------
+
+    Lets move to ipad
+
+    lets cover very small topic and then we will take break
+
+    What do you mean by Idempotency ?
+       -> same result with multiple tries
+
+    Let's say, you guys have clicked on Pay Now Button , you are redirected to PG
+    
+    There you have done payment, where you should be redirected after payment is successful ?
+
+    Back to UI or website
+
+    How will you feel, if you see blank page with Pay Now Button ?
+
+    or You are redirected to this Pay now page ?
+
+     ---> Confused, where money went
+
+     Will it be good experience ?
+
+     So Idempotency says, once state has been changed, no matter how many retries you do, result should always be same
+
+     Will you guys dare to click Pay Now again ?
+
+     After clicking pay now button again, 
+
+     If it shows "Order Placed Successfully" or it shows Error Page.
+
+     Will you be happy ?
+
+     Because now it has recognized your state has already changed, payment has been done
+
+     So it should not start PG process again. 
+     This is much better.
+
+     This is known as Idempotency
+
+     let me write Bookish definition.
+
+     ---------------------------------------
+
+     After break, we will do webhooks and reconcilliation. This also has implementation part.
+
+     ---------------------------------------
+
+     What is webhook ?
+
+     I want to listen from you guys 
+
+     we covered this in last class
+
+     Webhook is API which is exposed to PGs so that they can confirm payment status
+
+     So this webhook api can't be a normal URL which anyone can call, because you will be exposing a very important aspect of your payment system. It is critical aspect.
+
+     so now what we can do ?
+
+     So there is something like a Tunnel concept
+
+     let me share url
+
+     https://theboroer.github.io/localtunnel-www/
+
+     This Tunnel helps in creating webhook of your service
+
+     Those who have mac, can follow this documentation to install and start tunnel.
+
+     This will help in creating webhook of our application.
+
+     You guys can read documentation once.
+
+     I have already installed it.
+
+     So I will just run and it will give me some Url and I can create webhook on that Url.
+
+     Let's open terminal
+
+     let's start this by running command
+
+     lt --port 8080
+
+     since my application is running on 8080, thats why 8080
+
+     It has given me a url
+     let's see where and how we can use this.
+
+     Let's go to stripe dashboard -> Developers Section -> Webhooks
+
+     Add endpoint
+
+     Paste Url
+
+     This will be substituted at 8080, but have we created any webhook api in our service ?
+
+     let's create that
+
+     Where will I add a new API ? -> In controller
+
+     Should I add in PaymentsController  or create new  ?
+
+     Let's create StripeWebhookController
+
+     @RestController
+     @RequestMapping("/stripeWebhook")
+
+    
+     //OLD IMPLEMENTATION - WRONG
+     @PostMapping
+     public void recieveWebhookEvents(Event e)
+     {
+        sout("bye bye");
+     }
+
+     //NEW IMPLEMENTATION - RIGHT
+     @PostMapping
+     public void recieveWebhookEvents(@RequestBody String stripeEvent)
+     {
+        sout(stripeEvent);
+     }
+
+     Let me show on stripe, why it's POST Call
+
+     Event will be stripe model only
+
+     When do we want this API to run ?
+       -> So PG (stripe) will call this
+          and when they will call this ?
+             -> When they will receive successful payment.
+             and receiving of this payment can be an event or not ?
+
+    now lets paste  "/stripeWebhook" after our url
+    
+    now, this webhook api will be triggered on some events by stripe.
+
+    But Have I added, this will be triggered on which events ?
+
+    let's select event on stripe website
+
+    payment_link.created
+
+    payment_link.updated
+
+    checkout.session.completed
+
+    checkout.session.expired
+
+    Add Events
+
+    Add enpoint.
+
+    See our endpoint is created and waiting for events
+
+    lets start application again
+    
+    go to postman
+    
+    generate link
+    
+    show logs "bye bye" got printed as soon as pay link generated  
+
+    copy pay link
+
+    put details -> pay now
+
+    show logs "bye bye" got printed again as checkout completed.
+
+    so, we have seen all 3 things
+      1) pay link generation
+      2) redirect to callback url
+      3) webhook api called
+    
+    Now can i trigger this webhook api on different different events or not ?
+
+    Inside API , you can have if else or switch case on different different events
+
+    This will print "bye bye" even if I call on postman
+
+    ------------------------------------
+
+    Now let's cover 10-15 min of theory
+
+    Let's discuss about reconciliation
+
+    How many of you guys have seen your parents sitting together at end of day and discussing expenses and budgets and checking bills that where expenditures have happened throughout day ?
+
+    Similarly reconciliation is process of looking back at logs to verify status of all things.
+
+    we have seen 2 things as of now through which payment will confirmed 
+
+    1) callback url
+    2) webhook api
+
+    both of these guarantee 99% success
+
+    what about remaining 1% ?
+
+    is it possible that payment service went down for some time once in a while
+
+    or network outage is there when pg tried calling webhook api
+
+    so in this case, our payment service still doesn't know what happened with payment finally. its in pending state
+
+    So In Reconciliation, we just go over logs and see which payments are in pending state
+    once in a day
+
+    There are 2 ways of Reconciliation
+
+    1. Cron job - 
+
+    What do you guys understand by Cron Job ?
+      --> Scheduled Job
+
+    How many of you have gone to school via Bus ?
+    And driver comes to pick you up at 7 am daily. 
+    Can we say it's scheduled task for driver to pick you up daily at same time ?
+
+    So school driver coming to pick you daily at same time is Cron Job
+
+    WRITE DEFINITION OF CRON JOB
+
+    But now how cron job will help us ?
+
+    There will be a cron job at PaymentService End which runs every 24 hours and picks all payments which are in pending state in DB
+    and call Payment Gateway to get details (final status).
+
+    That's why you guys have 5-7 working days window for refund to happen. 
+
+    See time to confirm payment and order has ended now. Order has been marked cancelled
+    So better we refund customer's money.
+    This Cron Job will help in finally checking
+    which payments need to be refunded.
+
+    This is also known as Pulling mechanism because I will be pulling logs/details from PG.
+
+    2. This is a different webhook api
+    PG will send details of every transaction/payment every 2 days or 5 days and then Payment service will verify on it's own end
+
+    Basically check entry by entry and their state and then if required your refund will be issued.
+
+    This is a pushing mechanism 
+
+
+
+
+
+
+
+   
+
+    --------------------------------------
+    can you afford a situation where you don't refund money to customer in case money has been debited from his account , but order is not placed
+
+    or 
+
+    you dont care about what happened with customer's money  
+    --------------------------------------
+
+

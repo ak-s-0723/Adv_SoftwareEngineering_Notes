@@ -1,0 +1,405 @@
+
+
+Which all search engines you guys have used so far ?
+
+  -> Have you guys searched on Amazon or Myntra ?
+
+  -> So, let's see something amazing, I am sharing my laptop screen
+
+Open Amazon , inspect -> network
+search iphone and show requested url and api method
+
+Open Flipkart
+
+Repeat same and show
+
+Open lenskart and show same
+
+Show similarity
+
+All of these were GET Calls, so there was a time when we used to do POST Call for searching
+
+IPAD ->
+
+What is one thing which is there in POST Call but is missing in GET Call
+  -> body
+
+If I have a body, can I send search parameters and all those things in Body ?
+But If I am using GET, what is way of sending these parameters
+  -> Can I send body in GET Call ? - I can, but I should not send
+  
+  -> Those should be as Path Parameters or Query Parameters in URL ?
+
+  -> If all those paraemters will be appended to Url, there will be some challenge
+
+  What challenge will be there ? What do you guys think ?
+     -> Security, Limited Length
+
+  Do you guys know that these search Urls have some limit , like some particular no of characters allowed depending on search engine
+  
+  If you try to search something on google, it's 2048 characters now, earlier it was 255
+
+  Let's see
+
+LAPTOP 
+  
+  Open Myntra
+
+  Who wants to buy a Tshirt ?
+
+  search tshirt, add up few filters and show Url is growing
+
+  Open charactercountonline.com
+
+  copy myntra url and paste
+
+  and show length 
+
+  see, I have just selected brand filter and url is already too long, what will happen if I will put color, size, price and other filters
+
+  our url length will increase drastically ?
+
+  search for random string generator on google and open pinetools generator
+
+  generate one string of length 3000
+
+  copy and paste on charactercountonline and just show them length
+
+  go to google.com and paste this string in search bar
+
+  copy from search bar on results page, go to charactercountonline and show them
+
+  length got trimmed
+
+  This means, my url got truncated
+  What can be problems with this ?
+  -> Information lost, in case I want to forward to someone
+
+  -> broken url
+
+  If we can use post request, that means
+  -> I can send a complex request
+  -> Any wild guess, what is max size of body possible in Http Requests ?
+     -> Default size is 1 Mb ~ 1.5 Lakh Characters. Maximum, it can go till 2 Gb
+
+  
+  -> If there are lot of problems with GET, then why are these companies going with GET Call
+
+
+  -> Let's say, I have shortlisted few tshirts for x and before ordering, they told me that they want to choose from shortlisted,
+  so what I will do, I will just copy url and give to x and he can select.
+  It becomes very handy, when we have to share with someone
+
+  -> go to google.com , search rajasthan 2023 elections , copy starting url and paste on new tab and show results.
+  A normal person would search like this and can i say, my caching would become very simple ?
+
+  Why are we talking about caching, because when world cup was going in october 2023, how many indians or people would be searching for updates
+
+  and currently also, how many people will be searching for election updates or results
+
+  It is hot-shot topic
+
+  Will there be need to cache it or not ?
+    -> yes
+
+  ----------------------------------
+
+  Let's see one more, when you search on Amazon,
+
+  Do you get results on one page or you get results on multiple pages  
+
+  on going to page 2, a new request went and it has page parameter in request url now
+
+  show that
+
+  show with page 3 as well
+
+  what will be benefit of splitting results in different different pages
+    -> Can i say that, I will save lot on load time
+
+    -> Lets take an eg, we have flipkart which is taking 1 min to give you all results
+    On other hand, we have amazon, which gives you some results in 1-2 seconds and then remaining results on remaining pages.
+
+    Will you guys prefer amazon ?
+
+IPAD -> 
+
+    Pagination topic ->
+
+    After writing 2 lines,
+
+    Where is my page parameter getting appended ?
+     -> In url as query param -> correct
+     so can i write
+
+     search/q=""&page=2
+
+     With page, what other information, you need ?
+
+     Do we need number of items to be shown on each page ?
+
+     Like when I am doing search, I am getting some results from database, now i should split these results into sets to be displayed on each page ?
+
+     let's say, I search iphone -> 100 products -> 10 pages with 10 results each ?
+
+     so my url will look something like
+
+     search/q=""&pageSize=""&pageNumber=""
+     correct ?
+
+     In our backendcode, be it in java or c#, we will write pagesize and pageNumber
+     
+     but in our database, do we have page number ?
+
+     Can we use something like limit and offset in my query ?
+
+     Anyone who doesn't know what is limit or offset ?
+
+     Let me show on laptop -->
+
+LAPTOP
+
+    open 
+    https://sqlfiddle.com/mysql/online-compiler?&id=8e94726a-7376-4837-83e3-c449e543891c  
+
+    limit means how many results i want to show
+    offset is after which i want to show.
+
+    Lets say, I have created this table with all these values.
+    If I am passing offset 8, it means i want to select from 9th value
+
+    What will be 9th value here ? -> 90
+
+    Run query and show
+
+    ---------------------------------
+
+    Coding on IntelliJ
+
+    Commit ->
+    
+    https://github.com/ak-s-0723/ProductCatalogService_April/commit/78a6428fd528103c977ea25e9139548925202e0f
+
+
+    --------------------------------
+
+    What should we our first step, when we are coding
+
+    We should start with models, but in this case, we are searching product, which we already have
+
+    So then we will go to controller
+
+    create searchcontroller
+
+    Add @RestController
+    Add @RequestMapping("/search")
+
+    Add SearchService as dependency
+
+    Add constructor
+
+    Should we create api for searching products ?
+
+    what type of parameter will it take ?
+
+    @RequestBody searchRequestDto
+
+    We are doing POST Request
+
+    What should be return type of this api ?
+
+    List<ProductDto>
+
+    and internally it will get data from searchService.searchProducts();
+
+    @Getter
+    @Setter
+    Let's create searchRequestDto class
+       -> query : String
+
+       What other parameters, we just discussed this on ipad ?
+
+       -> pageSize : int
+       -> pageNumber : int
+
+       I am commenting pageSize and pageNumber for first edition, will uncomment in later part of this class, when we will be using these
+
+       @Service
+       Let's create searchservice
+
+       what should be added as dependency in our searchservice, from where it will get data ?
+
+       ProductRepository
+
+       Add constructor
+
+       Add method "searchProducts" and it will return List<Product> and take parameter query of string type
+
+       Let's go to ProductRepository and write query for this
+
+       List<Product> findByNameEquals(String query);
+
+       User will mostly search for title
+
+
+       Add product to productDto converter in searchService
+
+       Let's try this in postman
+
+       Simple uptil now ?
+
+       But have we done any paging ? -> No
+
+       Let's go to productRepo and see if we can do or not
+
+       If you are working in some company, what first step you will do, when asked to implement pagination
+          -> google jpa paging unless you know
+          this
+
+          -> Let's go inside JpaRepository and see if it has something which can help us
+
+          -> Let's go inside this ListPagingAndSortingRepository
+
+          -> It is using something as Pageable
+
+          -> Go inside Pageable interface and can you guys see, something similar
+
+          Show getPageNumber()
+
+          show getPageSize()
+
+          Have we declared these parameters somewhere ? -> In SearchRequestDto
+
+          Let's see how we can use this
+
+          When I was showing in Ipad, remember last query which I wrote there
+          query=""&pageSize=""&pageNumber=""
+
+          Remember  ?
+
+          In JpaRepository, findByTitleEquals will take an exta parameter of type Pageable (coming from Data.Domain)
+
+          Now let's go to SearchService and do some modifications there
+
+          If I have some class which is implementing Pageable, Can I use it wherever this pageable will be getting used ?
+
+          So, we will also send PageRequest.of(pageNumber,pageSize)
+
+          and we will pass these parameters from searchRequestDto in controller to service to forming an object of PageRequest and sending to Repository
+
+          Let's run this now
+
+          pageNumber will start from 0 only
+
+          try with pageSize=6, pageNumber=0
+
+          try with pageSize=2, pageNumber=0
+
+          so first 2 products have came
+
+          If I will do 
+
+          try with pageSize=2, pageNumber=1
+
+          it will contain third and fourth product
+
+          try with pageSize=3, pageNumber=2
+
+          How many products will be there ? - 0
+
+          In this case, are we receiving any extra information or metadata that how many total pages are there, whether our data is sorrted or not ?
+
+          Let's say if we want to receive, what should we do ?
+
+          So for returning that, I will do very small change,
+
+          we will return Page<Product> instead of List<Product>
+
+          In ProductController, do Page<Product> instead of Page<ProductDto>
+
+          returning page<product>, otherwise we have to do that whole hardwork of conversion
+
+          Go to postman and show them results
+
+          Did we ask our data to be sorted, thats why it returned unsorted
+
+          just look at ids carefully
+
+          Even though, we have not asked for any sorting, but it's still sorting on id parameter
+
+          Let's say, if we want to sort on basis of some parameters
+
+          Any ideas, how we can do it ?
+
+          One of the ways is if I use OrderBy along with function in Repository
+
+          When I was showing ListPagingAndSortingRepository,
+
+          see, we have something like Sort here
+
+          If we can leverage this. let's see how we can use this
+
+          Sort sort = Sort.By("price")
+
+          and pass this sort while creating an object of PageRequest
+
+          It will by default do ascending order sort because I have not provided descending order
+
+          Run this
+
+          and on Postman, try with
+
+          try with pageSize=6, pageNumber=0 and 
+          show them results in sorted order by price
+
+          Lets say, if I want to do descending order
+
+          I will just write 
+          
+          Sort sort = Sort.By("price").descending();
+
+          Let's say, we want to do on 2-3 parameters
+
+          like sort by id descending and sort by price ascending
+
+          Sort sort = Sort.By("price").and(Sort.By("id").descending());
+
+          What this will do, if price is same, then it will pick bigger id first
+
+          Run and show them results
+
+          Is this clear to everyone ?
+
+
+          Now homework for you guys is to take parameters from user on which we want to apply sort and how it should be sorted ascending and descending
+
+          It can be any number of parameters
+
+          I want everyone to try this out
+
+    ---------------------------------
+
+    Search these links
+
+    https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/domain/Pageable.html
+
+    https://www.baeldung.com/spring-data-jpa-pagination-sorting
+
+
+
+
+
+  
+
+
+
+
+  
+
+
+
+
+
+
+
+

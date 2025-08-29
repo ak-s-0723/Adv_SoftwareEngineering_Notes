@@ -1,0 +1,141 @@
+Commit - https://github.com/ak-s-0723/ProductCatalogService_April/commit/fc67c06660a09c001aedcfb12c53d126f79a9e19
+
+
+THIS COMMIT CONTAINS EVERYTHING NEEDED TO CODE FOR LECTURE
+
+Covered in class - https://github.com/ak-s-0723/ProductCatalogService_April/commit/4cea6fb1e7373b1fde68167c5f3eb7637e45b5d1
+
+DEMO OF MVC-CREATE_PRODUCT, ASSERT J, ARGUMENT_CAPTURES
+
+------------------
+
+
+Do you guys know, what is double ?
+
+Have you guys seen bollywood/hollywood action movies - like Krish or Dhoom , Do you think those dangerous stunts are performed by real heroes ?
+   -> No, those are performed by stuntmen who are dressed like those heroes and even make up is done so that from back or side, it appears as if stunt is done by real hero.
+
+   But they are double/copies of real hero.
+
+
+
+
+WHILE EXPLAINING @MOCKBEAN
+   -> Have i used @double annotation ? -> No, I have used @mockbean, so can i say mock is type of double ?
+
+AFTER WRITING DEFINITION OF DOUBLE AND MOCK BEFORE TYPES OF DOUBLES
+   -> how are we controlling ? 
+   By writing when and then statements , do you remember, we did when(something).thenReturn() or thenThrow()     
+
+   -> Don't you guys think, mock is dumb/brainless component, as we have to tell it everything or define it's behaviour, what to do when 
+
+   -> Also we can defined it's behaviour differently in each unit test. For Ex, If you guys remember
+       -> In first UT, we wrote, whenever we call productService.getProduct(any long), return new Product
+
+       -> In second UT, we wrote, whenever we call productService.getProduct(any long), throw runtime exception(something went wrong). 
+
+       -> Do you guys remember or not ?
+
+
+Now, let's see what other types of  Doubles are there 
+           -> Mocks, we have already seen
+
+           -> Any idea, what else is there ? -> stubs and fakes
+
+Let's discuss about stubs
+
+Lets again talk about stuntmen. As soon as stunt is done, do you think, stuntman is destroyed ?
+ - No, they have their own life, tomorrow, they do stunt in another movie or lie, eat, drink just like normal movie. let's see how stub resembles to this stuntman 
+
+ Lets take an eg. What if I have to 
+
+  - create a product
+  - get a product 
+  - replace a product 
+
+  - First ques, do you think, I can do this on one product ?
+        -> yes , we have to define behavior of Mock and we can do this on one product, what will happen if i miss one statement out of these 3, or I don't want to write these statements
+
+              when(productService.createProduct(any(Product.class))).thenReturn(product);
+
+              when(productService.getProduct(any(Long.class))).thenReturn(product);
+
+              when(productService.replaceProduct(any(Long.class),any(Product.class))).thenReturn(product);
+
+
+  - Also are we really storing product somewhere and getting product from that someplace in this case ? - No
+
+  - In real life, are we storing product somewhere and getting from there ? - yes , through DB 
+
+  - Can we use DB to store product and read from DB in Unit Tests ? - No        
+
+  - So then what is solution, we can't use mock or db to simulate that whatever we are storing, same thing we want to get.
+
+  - Can we use RAM for this purpose ? We need temporary storage.
+
+  - How can we use RAM ? - By using DS 
+  
+  - Which DS to use - Key Value Pair - HashMap
+
+  - In table, which parameter is used to represnt a record uniquely - PK (Id), In hashmap, do we need a unique key ? - Here you guys see similarity between both
+
+
+
+
+  AFTER DRAWING DIAGRAM AND PSEUDOCODE , DISCUSS THIS 
+
+  There is one very small drawback here. Any guesses ?
+
+  Let's say, some exception happens, when we were doing this testing ?
+
+  So now can we confidently say that problem will be in ProductController ?
+      -> No, because, it will be calling this ProductServiceStub, so problem can come from here as well ?
+
+      -> Can we say that we have isolated our ProductController ?
+                       - No
+
+      -> If, we have to investigate, which classes I have to look at
+              - Testcase in ProductControllerTest, it's possible something wrong we have written
+
+              - Method in ProductController class
+
+              - ProductServiceStub class
+
+
+
+   Discuss another eg for stub if needed - createUserIfNotExists()    
+
+
+
+   FAKES ->
+
+   We will just touch upon defintion of DB, not go in detail or implementation, because fakes are not used really, like I have not seen in my career of 5-6 years
+
+   Have you guys seen photos of people who look very similar to Bollywood star like Hrithik Roshan or Shahrukh khan in Newspaper or Magazines ?
+
+   We also use word doppelganger which means "look alike"
+
+   Even these people also go gym , post reels , photos, do few ads/modelling and are popular, but are they rich or famous like real stars ?
+
+   Harsh Gujral (Comedian) - Vicky Kaushal
+
+   Similarly we have fakes , DEFINITION OF FAKE.
+
+   Let's take an example of real DB. What are complexities of real Database in Production Env 
+          -> Sharding
+
+          -> Connection
+
+          -> Multi-Threaded
+
+          -> What is basic requirement or functionality of DB, like without this, we can't say it is DB - CRUD Operations
+
+
+
+
+------------------
+
+
+DEMO OF PRODUCT SERVICE STUB AND PRODUCT CONTROLLER FLOW TEST
+
+

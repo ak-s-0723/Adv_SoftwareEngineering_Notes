@@ -1,0 +1,309 @@
+
+How many of you guys have shopped on Amazon ?
+
+When you go to amazon, there are different different options to pay ?
+
+like there is Amazon Pay
+              Razor Pay
+
+All these comes under category of Payment Gateways
+
+Do you guys think that scaler can have their own payment gateway ?
+
+Yes, Scaler is big company now, they can definitely build theirs, but there are few challenges like
+
+You need to be RBI Compliant
+
+You need some certificates
+
+Your code is audited by RBI Technicians
+
+and there are bunch of other things, then only you are allowed to do those things,
+It's not that customer can add their card details, upi id, phone number anywhere.
+
+How many of you guys have seen payment gateway - razorpay 
+
+Let me show
+
+go to gymxapparel, try placing an order and Razorpay payment gateway -> show that
+
+First thing to note, my url has changed to Razorpay
+
+Second thing, there are lot of options to pay here
+
+There is integration required with lot of banks, lot of card providers, wallets
+
+So this is full-fledged business in itself. Those who have this business (payment gateway), they are not stepping into other businesses.              
+
+When you went for job very first time, Did you like at rent or purchased an apartment straight away, rented because thats more reliable.
+
+Thats why scaler has integrated with Razorpay and have not built their own Payment Gateway
+
+How do these Payment Gateways actually make money ?
+
+When I entered payment gateway, I was just shown that amount, it's not extra charges or anything added by payment gateway
+
+Show them diagram, of how PG makes money
+   -> Do you guys think, the person who will be getting this money (owner of gymxapparel), will also icici bank account ? It could be possible, he has HDFC Bank Account or SBI Account
+
+   -> How will money go to this bank account ?
+      It's not that a person from ICICI bank account will go to HDFC Bank with money order of my amount
+
+   -> Have you guys heard about Visa or Mastercard or Rupay. These are Payment Networks which are connected to both.
+
+   -> Their logo is normally there on Debit/Credit Cards
+
+   -------------------------------------
+   
+   How integration with Payment Gateway works ?
+
+   When you go to Amazon, how do you shop ?
+
+   Make Block Diagram
+     -> What will happen after Pay Now ?
+          -> Either Success or Failure
+
+
+   When my order is actually placed in this whole step  ?
+      -> listen to comments of people
+
+LAPTOP -
+
+   Go to Amazon.in
+   
+   select something
+   
+   click Buy now
+   
+   choose net banking -> ICICI Bank
+
+   Place your order and Pay
+
+   Close the tab and open Amazon.in in new tab and show my orders
+
+   Order will be placed in pending stage
+
+   See, our order is created, although it's in pending stage
+
+IPAD -
+
+   Why do you guys think, order creation is important ?
+      -> to block inventory
+      Think in terms of payment
+
+      -> If your order wont be there, how would you track that for entity, you have got the money
+
+      -> Or track that customer was trying to place order, his payment is not successful,
+      so we should send him email for incomplete payment or something
+
+      -> So orderId is very important, otherwise you will not be able to track 
+
+      -> Have you guys seen that ?
+      you get an email or automated message to complete payment, or item still lying in your cart
+
+      -> Also you can apply ML to show him better recommendations or ADs
+
+      -> For partial payments -> lets say money got deducted but didnt credit to merchant or seller's account, so you receive refund in 5-10 working days
+
+      So order creation is important
+
+
+  Now let's think of flow
+
+  Where this Payment logic will rely ?
+    -> In frontend or order service
+
+  -> We will have a separate service called payment service
+  
+
+  FIRST FLOW DIAGRAM
+
+  Why frontend calls Payment Service with order id, because we just saw, payment will be tracked corresponding to order and order is important
+
+  After drawing PGs, not putting step number, my frontend has not sent amount to Payment Service, what payment to deduct
+
+  Why we are not sending amount to Payment Service from Frontend ?
+    -> On frontend, If I use good developer tools, can i modify amount ?
+
+    So a person can change 2000 to 2 rupees
+
+    Will jeff bezoz be able to make money this way ?
+
+    As we have sent orderId, Payment Service will go to OrderId to get all the details of particular order
+
+    Order Service should be my source of truth, like what's the price, what's quantity , etc etc
+
+    Flow of Payment Service
+
+    write steps
+
+     1. Call Order Service to get details of order including price
+
+     2. choose payment gateway
+
+     3. While I was showing gymxapparel eg, I emphasized that my link is changing
+
+     So Payment Service will get link of PG and give it to Frontend, otherwise how will frontend know, where to redirect ?
+
+     On Payment Gateway, your payment may be successful or may be failure
+
+     If Payment is successful, what we need to do after this ?
+        -> it will go back to frontend , right ?
+
+        -> if successful, shows you a happy order placed successfully page
+
+        -> if failed, will show you , sad order not confirmed page
+
+        How would frontend get to know, that payment has been done ?
+          -> Have you guys heard about Callback Url ?
+
+        When we are integrating with Payment Gateways, we can setup these callbackUrl in PG
+        
+        In success, url will be /success/{orderId}
+
+        In Failure, url will be failure/{orderId}
+
+        Are you guys able to understand whole flow ?
+
+        Let's create again
+
+        In step -11, if we land on order success page, it will mark payment confirmed in payment service and order confirmed in step -12
+
+        If we land on payment failure page, it will mark payment failed in payment service and order pending in step -12
+
+        Now let's see caveats in this.
+
+        Okay, guys it is possible na, that money got debited, but not received with PG within that particular time frame and Amazon has this 20 min window,
+        if we recieve payment in this much time period, we will confirm order otherwise we will refund amount in 5-7 days.
+
+        What is source of truth here ? - Payment Gateway
+
+        If PG can confirm us, that payment has been confirmed in those 20 min, no matter, whatever that Url was, this latest update from PG will become ultimate truth. correct ?
+
+        So in that case, do you think company like Amazon will call Razorpay every 5 min to confirm status of pending payments ?
+
+        The scale at which amazon works, it can have thousands of orders in pending state per min, so it can make razorpay bawla (or throttle razorpay)
+
+        Instead what will happen is that Razorpay will call my Amazon's exposed API which is known as webhook api to confirm status of payment of a particular order. This webhook Url will be exposed by PaymentService 
+
+   -----------------------------------------
+
+
+   Create a new project
+
+   Adding spring web and lombok as dependencies
+
+   Create Controller and Service
+
+   Add Post API - initiatePayment()
+
+   Let's search for "razorpay create payment link api"
+
+   select https://razorpay.com/docs/api/payments/payment-links/create-standard
+
+   open link, go through documentation and code 
+
+   search for "razorpay maven java"
+
+   and open this -  https://mvnrepository.com/artifact/com.razorpay/razorpay-java
+
+   Pick dependency and add in pom.xml
+
+   Now, paymentservice can integrate with multiple PGs - razorpay, stripe, amazon pay
+
+   Which design pattern can we use here ? 
+   strategy
+
+   Let's first create a folder of payment gateway
+
+   Which thing we first create in strategy pattern - interface
+
+   Lets create an interface PaymentGateway
+
+   Add method - generatePaymentLink() 
+
+   and create concrete implementations
+
+   RazorpayPaymentGateway implements PaymentGateway
+
+   StripePaymentGateway implements PaymentGateway
+
+   We created concrete clients, what should be next step
+
+   create class PaymentGatewayChooserStrategy
+
+   and it will have both RazorpayPaymentGateway and StripePaymentGateway as its dependencies
+
+   create parameterised constructor
+
+   How will we choose PaymentGateway ?
+
+   How do you choose between Amazon and Flipkart ?
+
+   PaymentGateway getBestPaymentGateway() {
+      //Add logic for randomly picking
+
+      for now, let's choose razorpay
+   }
+
+   Now let's add business logic in generatePaymentLink via Razorpay.
+
+   We should have a client RazorpayClient as a dependency
+
+   Have we created a bean of Razorpay client ?
+
+   If you guys see, if constructs client based on key and secret
+
+   where should we create this client ? -> In Configuration File
+
+   Create folder config , create Java class RazorpayConfig
+
+   create Bean
+   Should I put my key and secret here ? -> No
+
+   In environment variables or application.properties
+
+   so I will create variables  @Value(${razorpay.key.id}) razorpayId 
+
+   @Value(${razorpay.key.secret}) razorpaySecret
+
+   and put credentials in application.properties
+
+
+    You can also generate these by doing to dashboard.razorpay.com -> Account and Settings -> Api Keys
+
+   Back in RazorpayPaymentGateway
+
+   Now, let's take these parameters as an input to function. let me put these in interface and stripe implementation as well for now.
+
+   Add @Component annotation at top of strategy and concrete implementation class
+
+   Add PaymentGatewayChooserStrategy as dependency in PaymentService
+
+   Normally all these values will come from ?
+   OrderService
+
+   Let's add these for now and we will send request from postman
+
+   and take these parameters from initiatePaymentDto only
+
+
+
+
+
+----------------------------
+
+Extra notes
+https://www.scaler.com/?razorpay_payment_id=pay_Q3UqgyTuF94lEW&razorpay_payment_link_id=plink_Q3Uppc6fDDEJJ2&razorpay_payment_link_reference_id=12121212121&razorpay_payment_link_status=paid&razorpay_signature=0571d0ec6e9df34d76b5e55c093fde57f71b3478b7af98cbdee42341795aa046
+
+
+
+
+
+
+
+
+
+
+
+

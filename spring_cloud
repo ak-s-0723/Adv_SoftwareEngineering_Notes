@@ -1,0 +1,466 @@
+
+Which all services we have created so far ?
+
+PaymentService, ProductService, UserService
+
+Just one ques to you guys, How will ProductService call paymentService if it wants to confirm some price or something ?
+
+ProductService can call REST API of PaymentService and How it will call that API ?
+
+Which library we can use ?
+     -> RestTemplate
+
+Have we studied about RestTemplate or not ?
+
+Which Functions were there in RestTemplate ?
+  -> getForEntity
+  -> postForEntity
+
+Let's say I want to use getForEntity
+
+which parameters I need to pass ?
+What function signature looked like ?
+
+getForEntity(path,returnType.class,extra params)
+
+Now what url will I put here ?
+If my productservice wants to call paymentservice
+
+Let's say, both are running on my laptop rn. Let's say productservice is running on port 8082 and paymentservice is running on port 9000
+
+So can we call something like
+
+localhost:9000/whatever endpoint
+
+I will call this, Any doubt in this ?
+
+But let's say, If this all is deployed on Production Systems on AWS,
+
+there our services will be running on some server, then how will we call ? - IP
+
+If we know IP , we can call But, will IP always remain fixed ?
+
+In cloud, will hosts on which your service is running will remain fixed ?
+           -> No, they can change.
+           -> like we become ill, servers can also become unhealthy
+
+
+Before we find answer of this ques
+
+let's discuss one concept -> APIGW
+
+How many of you guys know, what is APIGW ?
+
+Let's say, flipkart is using this APIGW which has mapping for all these urls
+
+/orders/...   --->  OrderService
+
+/products/... --->  ProductService
+
+/payments/... --->  PaymentService
+
+So based on api path, request will be routed to appropriate Microservice
+
+Each of these services will be running on multiple servers or machines
+
+Create second diagram showing LB and multiple servers.
+
+This is basic which you guys knew, not covered anything new
+
+WRITE DEFINITION OF APIGW AND LOAD BALANCER
+
+Can I say, I can have one server which can solved both roles
+
+or
+
+Can I have APIGW logic and LB logic on one server or not ?
+
+Is it possible or not ?
+
+Any issue with that ?  -> It can be there
+
+In second diagram
+
+let's say, product service wants to call payment service, how will it call ?
+
+Will It go via APIGW Route or not ?
+
+Just do thumbs up if you think, it should go via APIGW Route and thumbs down if you think, it can call directly
+
+It should not go via APIGW path. Let's see problems if in case, it goes with APIGW
+
+1. If my request will first go to APIGW and then go to server running paymentservice, will my latency increase or not ?
+   -> Because 2 network hops are there.
+
+Hop means jumping, am I jumping twice or not ?
+
+What's second approach, we can directly call server running paymentservice, but there is one problem which we just saw.
+
+We don't know what URL to put. we don't know path
+
+What should be do in this case ?
+
+So the Solution is Service Discovery
+
+How many of you guys have heard about Service Discovery ?
+
+Service discovery is just a server which will act like your contact list.
+
+what is there in contact list ?
+
+we store mapping of names and their numbers
+
+DRAW DIAGRAM OF CONTACT LIST
+
+Similarly , what our Service Discovery will have
+
+it will have mapping of our service and all IP Addresses on which that service is running
+
+DRAW DIAGRAM OF SERVICE DISCOVERY MAPPINGS
+
+Whenever we will lose some host or add new host, entry will automatically get updated here.
+
+So Does it makes sense, that whenever I will be sending request, I should go via service discovery path, because it will always have updated list of IP Addresses ?
+
+It will automatically determine that using health checks, heartbeat, what not.
+
+So when ProductService has to call paymentService, it will ask Service Discovery for all IP Addresses on which Payment Service is running currently and then it will any of those IPs
+
+One thing to note here
+
+When first time, it will call SD or all IP Addresses, it will store them in cache.
+
+Is it possible that all servers will go down at same time ?  -> No
+
+so, now my productservice knows 4 service on which payment service will be running, so next time it make request, my one server go down, so it can call second, it second was replaced, it can call third, otherwise fourth.
+
+Atleast one will respond for sure.
+
+With this, we are reducing 2 hops scenario.
+First time 2 hops will be needed, but after that, we need not to go to SD, until and unless
+all 4 hosts go down.
+
+Now, my productService knows 4 servers on which paymentService will be running, but how will it decide, on which server to make call ? -> A,B,C,D
+
+We will use concept of Client Side Load Balancing. (We should not call actual LB of PaymentService, that will add one more hop)
+
+How many of you guys have heard about this concept ?
+
+Who is our client here ?  -> ProductService
+
+We are not going too deep into which load balancing algo will be used.
+
+But if it is first time, it will send request to A
+
+If, it is  second time, it will send request to B
+
+If it is third time, it will send to C
+
+and so on
+
+So, with this, can we say that , whatever requests payment service will be getting from product service, they all be load balanced atleast.
+
+Because, our request will be going in round robin fashion. We will not overload our any server, so that it will die eventually.
+
+Using one line of code, I will achieve this clientSide Load Balancing
+
+Also, one important thing to note here is
+
+Will number of external calls equal to internal calls ?  -> No, it will be very less
+
+So, should we actually worry about load balancing here ? ---> Not much concern
+
+external calls means requests coming to payment service from end users or clients. 
+
+For Internal Calls, we will use Service Discovery
+
+------------------------------------
+
+Let me write down, what we will be coding today
+
+what our use case is
+
+In our ProductService, we will have function
+
+Product getProduct(Long productId,Long userId)
+
+Inside Product, we will have a flag -> public or private
+
+If product is public, we will show to everyone
+
+If it's private, we will only show to admin
+
+and using this userId, we will call UserAuthenticationService to get what roles user has.
+
+WRITE PSUDOCODE TO EXPLAIN 
+
+Private Product -> You are seller who has put in Adult Toys on Amazon, but you are waiting for some regulations or approvals and your product is not listed or visible to everyone.
+
+So only you will have access to see that product, right ?
+
+If userId is of that seller or if userId is of admin, then only show those private products.
+
+------------------------------------
+
+CODING FLOW -->
+
+
+COMMITS
+
+ServiceDiscovery - https://github.com/ak-s-0723/ServiceDiscovery/commit/ba9d7365426c46cd52d086160d52d8d1a510a1de
+
+ProductService - https://github.com/ak-s-0723/ProductCatelogServiceProxy/commit/a4705b0b76d430857d48d7c2cfb8267dc48a9e19
+
+
+UserService - https://github.com/ak-s-0723/UserService/commit/63a9444ad15753a9caa53df3726af4784639ccf4
+
+
+What should be our first step ?
+
+What should we code first ?
+   -> Service Discovery
+
+If something is available built in, we should try using that
+
+Netflix has lot of code in Spring, also known as Spring Powerhouse. Netflix uses spring and all these things too much that they have developed their own libraries and architectures on Spring Cloud
+
+
+If you guys look https://spring.io/projects/spring-cloud-netflix
+
+This is what we will be interested in today
+
+AFTER READING FIRST LINE OF FEATURES
+
+We will be using Netflix Eureka Service for service discovery. what we will do as part of code that, we will register our services with service discovery so that whenever I want to call user service from product service or any other services
+
+create new Project, Name it Service Discovery
+
+In Dependencies section, select 
+
+Spring Boot Dev Tools
+Lombok
+Spring Configuration Processor
+
+see there is something like Spring Cloud Discovery
+  -> select Eureka Server
+
+Click create
+
+After adding dependencies, what should be our next step
+
+If I don't know, how to use SD, how will I get information ?
+    -> From Docs
+
+search "spring eureka server setup" on google   ------------------------------------
+
+Open ->  2. Service Discovry: Eureka Server
+
+https://cloud.spring.io/spring-cloud-netflix/multi/multi_spring-cloud-eureka-server.html
+
+I have to pick some application properties as mentioned in this doc
+
+server.port=8761
+eureka.client.register-with-eureka:false
+eureka.client.fetch-registry:false
+
+Why have we added these false values ?
+can anyone tell me ?
+
+Let's talk about fetch-registry,
+Do you guys think, a case will be possible when my SD will be calling some other service
+
+like we just saw ProductService can call PaymentService or UserService.
+
+Do you think, Service Discovery will call any service for some business operation apart from getting ips ?
+
+
+Also, will there be case, when my ServiceDiscovery will get called from some service to get some work done or call some function ?  -> No
+This is why register-with-eureka=false
+
+so register means so that you can be called
+and fetch means you will be calling
+
+By calling here means, calling any API of service Discovery
+
+I don't want to register this as microservice.
+
+we will add more annotation @EnableEurekaServer on top of my main class
+
+Run the application and make request on localhost:8761 on browser
+
+Can u guys see this thing, my eureka server started and right now, no instance registered with Eureka
+
+What should be next thing 
+
+create ProductService and UserService as client
+
+Open UserService by File -> Recent Projects
+
+Should we add dependency of eureka client in this ?
+
+search for eureka client maven dependency on google and open
+
+https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-netflix-eureka-client
+
+Add in pom.xml and maven reload
+
+Next step should be adding those 2 application.properties and setting their value to true
+
+Since we will be registering this with our eureka client, We need few properties more
+
+One will be the name of application with which I want to register
+
+so I will put
+
+spring.application.name=userservice
+we will add one more property which will be 
+serviceUrl
+
+eureka.client.server-url.default-zone= http://localhost:8761/eureka/  --> because I want SD url, only then I will be able to register
+
+Start project and look at starting logs. Before starting this, make sure ServiceDiscovery is also running.
+
+Show them relevant logs. 
+
+Go to browser, refresh page, 
+Can you see userservice registered here ?
+
+Let me try to register 2 instances of my userservice
+
+In application.properties, write
+
+server.port=${SERVER_PORT} and this SERVER_PORT , I will be picking from Env variables.
+
+At top where we see application running
+
+click and open "Edit configurations"
+
+Modify Options -> Environment Variables
+and write
+SERVER_PORT=9000
+
+Then at top left , click on copy button near +-
+and for second one,
+
+set SERVER_PORT=9001
+
+click apply and ok and start both 
+
+So, I have started 2 instances of my userService and they will be visible in SD
+
+
+Now my ProductService will be calling findUserById() right ?
+
+Do we have UserController and then service layer ?
+  -> No, let's add it.
+
+  and return userDto from controller
+
+Now, let's go to ProductService ---->
+
+In storageproductservice, add a function
+
+@Override
+Product getProductDetails(Long productId, Long userId) 
+{
+	
+}
+
+Add in FakeStoreProductService, ProductServiceStub and interface as well.
+
+
+For Demo purpose, I can just call UserService and get a user and If I will be able to get a valid user, then only I will send product otherwise send null.
+
+ { few changes of adding a ProductScope and checking on roles - can u guys do this as homework ? }
+
+ Let's create RestTemplate rt = new RestTemplate();
+
+ What type of result am I expecting ? -> userDto
+
+ Do I have userDto here ? -> No
+
+ create UserDto class, similar to what is there in UserService.
+
+ For now, let me put path
+ "http://localhost:9000/users/{id}", and then I will change this to read from SD.
+
+
+ Now, let's go to ProductController and write API for this.
+
+ Let's start all services(1-1-1 host) and try making request on postman.
+
+ try with userId=    and productId=
+
+ In productService, we have hardcoded, it shouldn't be hardcoded, it should read from ServiceDiscovery, right ?
+
+ Instead of localhost:9000, I will put userservice
+
+ The name with which I registered on Service Discovery
+
+ Another change will be, I want to create a bean of Rest Template and use that in whole ProductService
+
+ Create Configuration Package and RestTemplateConfig file
+
+ @Bean
+ @LoadBalanced
+ public RestTemplate getRestTemplate() {
+   return new RestTemplate();
+ }
+
+ Now, I will just add one line and wherever this resttemplate will be called, all of my requests will become load balanced automatically.
+
+ Add RestTemplate as dependency in StorageProductService and Put @Autowired on top of it.
+
+ Restart ProductService again and start both hosts of userService
+
+ Send requests 2 times on postman and show requests goes to different different hosts each time in intellij console.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

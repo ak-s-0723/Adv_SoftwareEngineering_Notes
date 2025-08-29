@@ -1,0 +1,86 @@
+Recording Link - https://www.scaler.com/meetings/i/backend-4/archive
+
+Creating a flask application on EC2 Machine ->
+
+Select EC2 Instance on EC2 Dashboard and click on connect -> Go to SSH Client
+
+Open Terminal, Go to downloads where key.pem will be downloaded
+
+chmod 400 "key.pem"
+
+ssh -i "key.pem" ubuntu@ec2-3-7-18-59.ap-south-1.compute.amazonaws.com
+
+Do yes and press enter and you will enter Amazon EC2 Instance
+
+Now, for Running python Flask Application, we need to update some dependencies
+
+
+sudo apt-get update
+
+
+sudo apt-get install python3-venv python3-pip
+
+
+Source - https://flask.palletsprojects.com/en/3.0.x/installation/
+
+mkdir myproject
+
+cd myproject
+
+python3 -m venv .venv
+
+. .venv/bin/activate
+
+pip install Flask
+
+
+vi hello.py
+
+
+Source - https://flask.palletsprojects.com/en/3.0.x/quickstart/#a-minimal-application
+
+Copy code in that file ->
+-------------------------
+from flask import Flask
+
+app = Flask(__name__)
+
+from markupsafe import escape
+
+@app.route("/<name>")
+def hello(name):
+    print(name)
+    return f"Hello, {escape(name)}!"
+-------------------------
+
+To run an application ->
+
+flask --app hello run --host=0.0.0.0
+
+Now, we need to allow traffic to port 5000, for that
+
+go to instance -> security -> security group
+
+Edit Inbound Rules -> Add Rule
+
+Allow custom TCP for port 5000 from anywhere IPv4
+
+Save Rules and now Go to 
+
+http://public_ipv4:5000/anurag on browser and app will open up.
+
+Run with http , it will error out with https
+
+--------------------
+
+If I will stop machine and I will start again, will get different machine with different IPv4 
+
+To get static IPv4, Inside EC2, From Left Pane, we will go to Elastic IPs
+
+Allocate Elastic IP Address 
+
+In Menu, press allocate 
+
+Now select that IP Address and From Actions, Allocate Elastic IPAddress and in window, select EC2 to which I want to associate with.
+
+If we will go to EC2 Dashboard now, it's IPV4 will be same as associated Elastic IP.
